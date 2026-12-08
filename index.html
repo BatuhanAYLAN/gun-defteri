@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5fb">
+<title>Gün Defteri</title>
+<style>
+  :root{font:16px system-ui,sans-serif;color:#241d35;background:#f7f5fb;color-scheme:light;--accent:#5936ad;--muted:#625a70;--line:#e6e0ef;--soft:#f1ebfc}
+  *{box-sizing:border-box}
+  body{margin:0}
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer;border:1px solid var(--line);background:white;border-radius:12px;min-height:44px;padding:8px 14px}
+  button:hover{background:var(--soft)}
+  :focus-visible{outline:3px solid #9569e5;outline-offset:3px}
+  header{background:white;border-bottom:1px solid var(--line)}
+  .bar,main{width:min(1060px,calc(100% - 32px));margin:auto}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:70px;flex-wrap:wrap;padding:10px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:750}
+  .logo{display:grid;place-items:center;background:var(--accent);color:white;border-radius:11px;width:36px;height:36px}
+  .tools,.date-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .tools button{font-size:.82rem}
+  main{padding:40px 0}
+  .hero{background:#ebe1fa;border:1px solid #e4d7f4;border-radius:24px;padding:clamp(18px,4vw,38px);margin-bottom:20px;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+  h1,h2,p{margin:0}
+  h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.05;letter-spacing:-.05em;margin-top:8px}
+  .eyebrow{color:var(--accent);font-size:.88rem;font-weight:700}
+  .date-nav button{min-width:44px;padding-inline:10px}
+  input[type=date]{min-height:44px;max-width:100%;padding:7px;border:1px solid var(--line);border-radius:12px;background:white}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  section.card{background:white;padding:clamp(16px,3vw,26px);border:1px solid var(--line);border-radius:20px;min-width:0}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+  h2{font-size:1.24rem;letter-spacing:-.025em}
+  .pill{background:var(--soft);border-radius:999px;color:var(--accent);padding:5px 10px;font-size:.8rem;font-weight:700}
+  form{display:flex;gap:8px}
+  input[type=text],textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;padding:11px;background:#fbfaff}
+  textarea{min-height:225px;resize:vertical;line-height:1.55}
+  .primary{background:var(--accent);color:white;border-color:var(--accent);font-weight:700}
+  .primary:hover{background:#482787}
+  ul{list-style:none;margin:12px 0 0;padding:0}
+  li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+  li:last-child{border-bottom:0}
+  li label{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:48px;cursor:pointer}
+  li input{accent-color:var(--accent);width:18px;height:18px;flex:none;margin:0}
+  li span{overflow-wrap:anywhere}
+  li input:checked + span{text-decoration:line-through;color:var(--muted)}
+  .remove{border:0;color:var(--muted);min-width:44px;padding:0;font-size:1.2rem}
+  .empty,.status{color:var(--muted);font-size:.88rem;margin-top:12px}
+  #status{min-height:1.4em}
+  dialog{border:1px solid var(--line);border-radius:20px;padding:24px;width:min(600px,calc(100% - 32px));max-height:80vh;color:inherit}
+  dialog::backdrop{background:#241d3580}
+  .history-row{display:block;padding:12px 0;overflow-wrap:anywhere}
+  .history-date{display:block;color:var(--muted);font-size:.82rem;margin-top:4px}
+  #calendar{width:min(390px,calc(100% - 24px))}
+  .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+  .calendar-grid button{padding:4px;min-height:36px}
+  .calendar-grid .new-tasks{background:#dcefe6;color:#14563c;font-weight:700}
+  .calendar-grid [aria-current="date"]{border:2px solid var(--accent)}
+  @media(max-width:700px){main{padding-top:20px}.grid{grid-template-columns:1fr}.hero{align-items:start}.date-nav{gap:4px}}
+  :root[data-theme="dark"]{color-scheme:dark;color:#f4eefb;background:#171320;--accent:#cbb2ff;--muted:#c3b9d0;--line:#494054;--soft:#37294b}
+  [data-theme="dark"] :is(header,button,input[type=date],section.card,dialog){background:#231c30}
+  [data-theme="dark"] :is(button:hover,.pill){background:var(--soft)}
+  [data-theme="dark"] .hero{background:#302241;border-color:var(--line)}
+  [data-theme="dark"] :is(input[type=text],textarea){background:#191422}
+  [data-theme="dark"] .logo{background:#cbb2ff;color:#241638}
+  :root[data-theme="dark"] .primary{background:#6540a5;color:#fff;border-color:#9b75da}
+  :root[data-theme="dark"] .primary:hover{background:#7550b4}
+  [data-theme="dark"] .calendar-grid .new-tasks{background:#214638;color:#b6f4d5}
+  .hourly-plan{display:grid;gap:8px;margin-bottom:18px}
+  .hourly-plan details{min-width:0;border:1px solid var(--line);border-radius:10px}
+  .hourly-plan summary{cursor:pointer;padding:8px 10px;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .hourly-plan .plan-preview:not([hidden]){display:block;margin:4px 0 0;color:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+  .hourly-plan details[open] .plan-preview{display:none}
+  .hourly-plan textarea{display:block;width:calc(100% - 20px);margin:0 10px 10px;min-height:72px;field-sizing:content}
+
+  .general-note{display:block;margin-bottom:8px}
+  #note{min-height:100px}
+  #calendar{--task-bg:#dcefe6;--plan-bg:#eaddfa;--calendar-ink:#302044}
+  [data-theme="dark"] #calendar{--task-bg:#214638;--plan-bg:#4c3468;--calendar-ink:#f4eefb}
+  #calendar .has-plan{background:var(--plan-bg);color:var(--calendar-ink);font-weight:700}
+  #calendar .new-tasks.has-plan{background:linear-gradient(to right,var(--task-bg) 50%,var(--plan-bg) 50%)}
+  .undo{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:12px;font-size:.88rem}
+  .undo[hidden]{display:none}
+  .undo span{min-width:0;overflow-wrap:anywhere}
+  .undo button{flex:none}
+  #hours-toggle{font-size:.82rem}
+  .hours-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 10px}
+  .done-later{display:block;color:var(--muted);font-size:.8rem}
+  header{padding-top:env(safe-area-inset-top)}
+  body{padding-bottom:env(safe-area-inset-bottom)}
+  #sync-form{display:grid;gap:10px}
+  #sync-form input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:11px;background:#fbfaff}
+  [data-theme="dark"] #sync-form input{background:#191422}
+  .sync-actions{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand"><span class="logo" aria-hidden="true">▤</span> Gün Defteri</div>
+  <div class="tools"><button id="theme-toggle" type="button" aria-pressed="false">Karanlık mod</button><button id="history-open" type="button">Yapılanlar geçmişi</button><button id="export" type="button">Yedek indir</button><button id="import" type="button">Yedek aç</button><button id="sync-open" type="button" aria-haspopup="dialog">Eşitleme: kapalı</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+</div></header>
+<main>
+  <div class="hero">
+    <div><p class="eyebrow" id="day-label"></p><h1 id="heading"></h1></div>
+    <div class="date-nav">
+      <button id="previous" type="button" aria-label="Önceki gün">‹</button>
+      <button id="date" type="button" aria-haspopup="dialog"></button>
+      <button id="next" type="button" aria-label="Sonraki gün">›</button>
+      <button id="today" type="button">Bugün</button>
+    </div>
+  </div>
+  <div class="grid">
+    <section class="card" aria-labelledby="tasks-title">
+      <div class="card-head"><h2 id="tasks-title">Yapılacaklar</h2><span class="pill" id="count" aria-live="polite"></span></div>
+      <form id="task-form"><input id="task" type="text" aria-label="Yeni görev" placeholder="Yeni görev yaz…" maxlength="400" required><button class="primary">Ekle</button></form>
+      <ul id="tasks"></ul><p class="empty" id="empty">Bu gün için henüz görev yok.</p>
+      <div class="undo" id="undo" role="status" hidden><span id="undo-text"></span><button id="undo-button" type="button">Geri al</button></div>
+    </section>
+    <section class="card" aria-labelledby="plan-title">
+      <div class="card-head"><h2 id="plan-title">Günlük plan</h2></div>
+      <label class="general-note" for="note">Genel not</label>
+      <textarea id="note" placeholder="Saati belli olmayan planlar ve notlar…"></textarea>
+      <div class="hours-head"><span>Saatler</span><button id="hours-toggle" type="button" aria-controls="hourly-plan" aria-pressed="false">Tüm saatleri göster</button></div>
+      <div class="hourly-plan" id="hourly-plan"></div>
+      <p class="status" id="status" role="status">Notlar bu tarayıcıda saklanır.</p>
+    </section>
+  </div>
+</main>
+<dialog id="calendar" aria-labelledby="calendar-month">
+  <div class="card-head">
+    <button id="month-prev" type="button" aria-label="Önceki ay">‹</button>
+    <h2 id="calendar-month"></h2>
+    <button id="month-next" type="button" aria-label="Sonraki ay">›</button>
+  </div>
+  <div class="calendar-grid" aria-hidden="true"><span>Pt</span><span>Sa</span><span>Ça</span><span>Pe</span><span>Cu</span><span>Ct</span><span>Pa</span></div>
+  <div class="calendar-grid" id="calendar-days"></div>
+  <p class="empty">Yeşil: yeni görev · Mor: günlük plan</p>
+  <form method="dialog"><button>Kapat</button></form>
+</dialog>
+<dialog id="history-dialog" aria-labelledby="history-title">
+  <div class="card-head"><h2 id="history-title">Yapılanlar geçmişi</h2><button id="history-close" type="button">Kapat</button></div>
+  <p id="history-empty" class="empty">Henüz tamamlanmış görev yok.</p>
+  <ul id="history-list"></ul>
+</dialog>
+<dialog id="sync-dialog" aria-labelledby="sync-title">
+  <div class="card-head"><h2 id="sync-title">Eşitleme</h2><button id="sync-close" type="button">Kapat</button></div>
+  <form id="sync-form" novalidate>
+    <label for="sync-url">Sunucu adresi</label>
+    <input id="sync-url" type="url" placeholder="https://gun-defteri.….workers.dev" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <label for="sync-key">Eşitleme şifresi</label>
+    <input id="sync-key" type="password" autocomplete="current-password">
+    <div class="sync-actions"><button class="primary" id="sync-save">Bağlan</button><button id="sync-off" type="button">Eşitlemeyi kapat</button></div>
+  </form>
+  <p class="empty" id="sync-message" role="status">Aynı adres ve şifreyi her cihaza bir kez gir.</p>
+</dialog>
+<script>
+  const byId = id => document.getElementById(id);
+  const themeButton = byId('theme-toggle');
+  const themeKey = 'gun-defteri-theme';
+  function applyTheme(dark) {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    themeButton.setAttribute('aria-pressed', String(dark));
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#171320' : '#f7f5fb';
+  }
+  try {
+    applyTheme(localStorage.getItem(themeKey) === 'dark');
+  } catch {
+    applyTheme(false);
+  }
+  themeButton.onclick = () => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    applyTheme(dark);
+    try {
+      localStorage.setItem(themeKey, dark ? 'dark' : 'light');
+    } catch {
+      // The current page can still switch themes when storage is unavailable.
+    }
+  };
+  const storageKey = 'gun-defteri-v1';
+  const dateInput = byId('date');
+  const minDate = '0001-01-01';
+  const maxDate = '9999-12-31';
+  const monthFormat = new Intl.DateTimeFormat('tr-TR', {month:'long', year:'numeric'});
+  const noteInput = byId('note');
+  const taskInput = byId('task');
+  const fileInput = byId('file');
+  const formatter = new Intl.DateTimeFormat('tr-TR', {day:'numeric', month:'long', year:'numeric'});
+  const weekday = new Intl.DateTimeFormat('tr-TR', {weekday:'long'});
+  const dateKey = date => [String(date.getFullYear()).padStart(4,'0'), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
+  const toDate = key => new Date(key + 'T12:00:00');
+  let days = {};
+  let history = [];
+  let selected = dateKey(new Date());
+  let dirty = false;
+  const status = message => { byId('status').textContent = message; };
+
+  function validate(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error();
+    for (const [key, day] of Object.entries(data)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || key < minDate || dateKey(toDate(key)) !== key ||
+          !day || typeof day.note !== 'string' || !Array.isArray(day.tasks) ||
+          (day.hours !== undefined && (!day.hours || typeof day.hours !== 'object' || Array.isArray(day.hours) ||
+            !Object.entries(day.hours).every(([hour, text]) => /^(?:[01][0-9]|2[0-3]):00$/.test(hour) && typeof text === 'string'))) ||
+          !day.tasks.every(task => task && typeof task.text === 'string' && typeof task.done === 'boolean' &&
+            (task.id === undefined || typeof task.id === 'string') &&
+            (task.completedOn === undefined || typeof task.completedOn === 'string'))) throw Error();
+    }
+    return data;
+  }
+
+  function unpack(data) {
+    if (data && data.version === 2) {
+      if (!Array.isArray(data.history) || !data.history.every(item => item &&
+          typeof item.id === 'string' && typeof item.text === 'string' &&
+          typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
+          dateKey(toDate(item.date)) === item.date)) throw Error();
+      return {days: validate(data.days), history: data.history};
+    }
+    const oldDays = validate(data);
+    const oldHistory = [];
+    for (const [date, day] of Object.entries(oldDays)) {
+      day.tasks.forEach((task, index) => {
+        if (task.done) oldHistory.push({id: 'legacy-' + date + '-' + index + '-' + task.text, text: task.text, date});
+      });
+    }
+    return {days: oldDays, history: oldHistory};
+  }
+
+  const newId = () => globalThis.crypto?.randomUUID?.() ?? Date.now() + '-' + Math.random();
+
+  // Karşılaştırma ve birleştirme için tek biçim: her görevin kimliği var, boş gün ve saat yok.
+  function normalize(data) {
+    const result = {days: {}, history: data.history.map(item => ({...item}))};
+    for (const date of Object.keys(data.days).sort()) {
+      const day = data.days[date];
+      const tasks = day.tasks.map((task, index) => ({...task, id: task.id ?? 'legacy-' + date + '-' + index + '-' + task.text}));
+      const hours = Object.fromEntries(Object.entries(day.hours ?? {}).filter(([, text]) => text));
+      if (!day.note && !tasks.length && !Object.keys(hours).length) continue;
+      result.days[date] = {note: day.note, tasks, ...(Object.keys(hours).length ? {hours} : {})};
+    }
+    return result;
+  }
+
+  function stable(value) {
+    if (Array.isArray(value)) return '[' + value.map(stable).join(',') + ']';
+    if (value && typeof value === 'object') {
+      return '{' + Object.keys(value).filter(key => value[key] !== undefined).sort()
+        .map(key => JSON.stringify(key) + ':' + stable(value[key])).join(',') + '}';
+    }
+    return JSON.stringify(value) ?? 'null';
+  }
+  const same = (a, b) => stable(a) === stable(b);
+
+  function mergeText(base, mine, theirs) {
+    if (mine === theirs || theirs === base) return mine;
+    if (mine === base) return theirs;
+    if (mine.includes(theirs)) return mine;
+    if (theirs.includes(mine)) return theirs;
+    return theirs + '\n\n' + mine;
+  }
+
+  function mergeItem(base, mine, theirs) {
+    if (same(mine, theirs) || same(theirs, base)) return mine;
+    if (same(mine, base)) return theirs;
+    // Bir taraf sildi, diğeri değiştirdi: veri kaybetmemek için değişikliği tut.
+    if (!mine || !theirs) return mine ?? theirs;
+    const result = {};
+    for (const key of new Set([...Object.keys(theirs), ...Object.keys(mine)])) {
+      const value = same(mine[key], base?.[key]) ? theirs[key] : mine[key];
+      if (value !== undefined) result[key] = value;
+    }
+    return result;
+  }
+
+  function mergeById(base, mine, theirs) {
+    const [b, m, t] = [base, mine, theirs].map(list => new Map(list.map(item => [item.id, item])));
+    return [...new Set([...t.keys(), ...m.keys()])]
+      .map(id => mergeItem(b.get(id), m.get(id), t.get(id))).filter(Boolean);
+  }
+
+  // Üç yönlü birleştirme: base son ortak hal, mine bu cihaz, theirs diğer taraf.
+  function mergeData(base, mine, theirs) {
+    const [b, m, t] = [base, mine, theirs].map(normalize);
+    const empty = {note: '', tasks: []};
+    const result = {days: {}, history: mergeById(b.history, m.history, t.history)};
+    for (const date of new Set([...Object.keys(t.days), ...Object.keys(m.days)])) {
+      const [db, dm, dt] = [b, m, t].map(data => data.days[date] ?? empty);
+      const hours = {};
+      for (const hour of new Set([...Object.keys(dt.hours ?? {}), ...Object.keys(dm.hours ?? {})])) {
+        hours[hour] = mergeText(db.hours?.[hour] ?? '', dm.hours?.[hour] ?? '', dt.hours?.[hour] ?? '');
+      }
+      result.days[date] = {note: mergeText(db.note, dm.note, dt.note), tasks: mergeById(db.tasks, dm.tasks, dt.tasks), hours};
+    }
+    return normalize(result);
+  }
+
+  const emptyData = () => ({days: {}, history: []});
+  const parseStored = raw => normalize(unpack(JSON.parse(raw)));
+  const serialize = () => JSON.stringify({version:2, days, history});
+  const snapshot = () => normalize({days, history});
+  const adopt = data => { ({days, history} = data); };
+  let lastStored = null;
+  let blocked = false;
+  let freshStore = false;
+
+  // Okunamayan kayıt üzerine yazılmadan önce ayrı bir anahtara kopyalanır.
+  function preserve(raw) {
+    freshStore = true;
+    try {
+      localStorage.setItem(storageKey + '-bozuk-' + Date.now(), raw);
+      status('Yerel kayıt okunamadı; bir kopyası ayrıca saklandı. Yedeğin varsa açabilirsin.');
+    } catch {
+      blocked = true;
+      status('Yerel kayıt okunamadı ve kopyalanamadı. Üzerine yazmamak için kayıt durduruldu.');
+    }
+  }
+
+  try {
+    lastStored = localStorage.getItem(storageKey);
+    if (!lastStored) freshStore = true;
+    else {
+      try { adopt(parseStored(lastStored)); }
+      catch { preserve(lastStored); }
+    }
+  } catch {
+    freshStore = true;
+    status('Tarayıcı kaydına erişilemiyor.');
+  }
+
+  // Başka bir sekme yazdıysa, onun değişikliklerini kendi değişikliklerimizle birleştirir.
+  function absorbStored() {
+    const raw = localStorage.getItem(storageKey);
+    if (raw === null || raw === lastStored) return false;
+    let theirs, base;
+    try { theirs = parseStored(raw); }
+    catch { preserve(raw); lastStored = raw; return false; }
+    try { base = lastStored ? parseStored(lastStored) : emptyData(); }
+    catch { base = emptyData(); }
+    adopt(mergeData(base, snapshot(), theirs));
+    lastStored = raw;
+    return true;
+  }
+
+  function save() {
+    persist();
+    scheduleSync();
+  }
+
+  function persist() {
+    if (blocked) return false;
+    try {
+      const merged = absorbStored();
+      const raw = serialize();
+      localStorage.setItem(storageKey, raw);
+      lastStored = raw;
+      dirty = false;
+      status('Bu cihaza kaydedildi.');
+      if (merged) refresh();
+      return true;
+    } catch {
+      status('Kayıt yapılamadı. Çalışmanı korumak için yedek indir.');
+      return false;
+    }
+  }
+
+  window.addEventListener('storage', event => {
+    if (event.key !== storageKey) return;
+    if (absorbStored()) {
+      if (dirty) save();
+      refresh();
+    }
+  });
+
+  function flushNote() {
+    if (dirty) save();
+  }
+
+  function currentDay() {
+    return days[selected] ?? {note:'', tasks:[]};
+  }
+
+  function updateDay(day) {
+    if (day.note || day.tasks.length || Object.keys(day.hours ?? {}).length) days[selected] = day;
+    else delete days[selected];
+    save();
+  }
+
+  const deleted = [];
+  let undoTimer;
+
+  function showUndo() {
+    clearTimeout(undoTimer);
+    const last = deleted.at(-1);
+    byId('undo').hidden = !last;
+    if (!last) return;
+    byId('undo-text').textContent = 'Görev silindi: ' + last.task.text;
+    undoTimer = setTimeout(() => {
+      deleted.length = 0;
+      showUndo();
+    }, 10000);
+  }
+
+  byId('undo-button').onclick = () => {
+    const last = deleted.pop();
+    if (!last) return;
+    const day = days[last.key] ??= {note:'', tasks:[]};
+    if (!day.tasks.some(task => task.id === last.task.id)) day.tasks.splice(last.index, 0, last.task);
+    save();
+    renderTasks();
+    showUndo();
+  };
+
+  function renderTasks() {
+    const tasks = [];
+    for (const key of Object.keys(days).sort()) {
+      if (key > selected) break;
+      for (const task of days[key].tasks) {
+        const completedOn = task.done ? (task.completedOn ?? key) : null;
+        if (key === selected || !completedOn || completedOn >= selected) {
+          tasks.push({task, key, checked: completedOn === selected,
+            doneLater: completedOn && completedOn > selected ? completedOn : null});
+        }
+      }
+    }
+    const updateCount = () => {
+      byId('count').textContent = tasks.filter(item => item.checked).length + '/' + tasks.length + ' tamamlandı';
+    };
+    updateCount();
+    byId('empty').hidden = tasks.length > 0;
+    byId('tasks').replaceChildren(...tasks.map(item => {
+      const {task, key} = item;
+      const row = document.createElement('li');
+      const label = document.createElement('label');
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = item.checked;
+      check.disabled = Boolean(item.doneLater);
+      check.dataset.id = task.id;
+      check.addEventListener('change', () => {
+        history = history.filter(entry => entry.id !== task.id);
+        task.done = check.checked;
+        if (task.done) {
+          task.completedOn = selected;
+          history.push({id: task.id, text: task.text, date: selected});
+        } else delete task.completedOn;
+        save();
+        renderTasks();
+        [...document.querySelectorAll('#tasks input')].find(input => input.dataset.id === task.id)?.focus();
+      });
+      const name = document.createElement('span');
+      name.textContent = task.text;
+      if (item.doneLater) {
+        const later = document.createElement('small');
+        later.className = 'done-later';
+        later.textContent = formatter.format(toDate(item.doneLater)) + ' günü tamamlandı';
+        name.append(later);
+      }
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'remove';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', 'Görevi sil: ' + task.text);
+      remove.addEventListener('click', () => {
+        const day = days[key];
+        const index = day.tasks.indexOf(task);
+        day.tasks.splice(index, 1);
+        deleted.push({key, task, index});
+        showUndo();
+        if (!day.note && !day.tasks.length && !Object.keys(day.hours ?? {}).length) delete days[key];
+        save();
+        renderTasks();
+        taskInput.focus();
+      });
+      label.append(check, name);
+      row.append(label, remove);
+      return row;
+    }));
+  }
+
+  function showDay(key) {
+    if (!key || key < minDate || key > maxDate || dateKey(toDate(key)) !== key) return;
+    flushNote();
+    selected = key;
+    const date = toDate(key);
+    dateInput.textContent = key.split('-').reverse().join('.');
+    dateInput.setAttribute('aria-label', 'Tarih seç, ' + formatter.format(date));
+    byId('previous').disabled = key === minDate;
+    byId('next').disabled = key === maxDate;
+    byId('heading').textContent = formatter.format(date);
+    byId('day-label').textContent = weekday.format(date);
+    for (const {slot} of hourInputs.values()) slot.open = false;
+    refresh();
+  }
+
+  function setValue(input, value) {
+    if (input.value === value) return;
+    const cursor = input.selectionStart;
+    input.value = value;
+    if (input === document.activeElement) input.setSelectionRange(cursor, cursor);
+  }
+
+  // Seçili günü, açık saatleri ve imleci bozmadan yeniden çizer.
+  function refresh() {
+    const day = currentDay();
+    setValue(noteInput, day.note);
+    for (const [hour, {input, preview}] of hourInputs) {
+      const text = day.hours?.[hour] ?? '';
+      setValue(input, text);
+      preview.textContent = text;
+      preview.hidden = !text.trim();
+    }
+    filterHours();
+    renderTasks();
+  }
+
+  let allHours = false;
+
+  // 07:00–22:00 dışındaki saatler yalnızca doluysa veya istenirse görünür.
+  function filterHours() {
+    for (const [time, {slot, input}] of hourInputs) {
+      const hour = Number(time.slice(0, 2));
+      slot.hidden = !allHours && (hour < 7 || hour > 22) && !input.value.trim() && input !== document.activeElement;
+    }
+  }
+
+  byId('hours-toggle').onclick = event => {
+    allHours = !allHours;
+    event.currentTarget.setAttribute('aria-pressed', String(allHours));
+    event.currentTarget.textContent = allHours ? 'Yalnızca 07–22' : 'Tüm saatleri göster';
+    filterHours();
+  };
+
+  function moveDay(offset) {
+    const date = toDate(selected);
+    date.setDate(date.getDate() + offset);
+    showDay(dateKey(date));
+  }
+
+  byId('previous').onclick = () => moveDay(-1);
+  byId('next').onclick = () => moveDay(1);
+  byId('today').onclick = () => showDay(dateKey(new Date()));
+  const calendar = byId('calendar');
+  let calendarMonth;
+
+  function renderCalendar() {
+    byId('calendar-month').textContent = monthFormat.format(calendarMonth);
+    const date = new Date(calendarMonth);
+    const cells = Array.from({length:(date.getDay() + 6) % 7}, () => document.createElement('span'));
+    for (const month = date.getMonth(); date.getMonth() === month; date.setDate(date.getDate() + 1)) {
+      const key = dateKey(date);
+      const button = document.createElement('button');
+      const day = days[key];
+      const hasNewTasks = Boolean(day?.tasks.length);
+      const hasPlan = Boolean(day?.note.trim() || Object.values(day?.hours ?? {}).some(text => text.trim()));
+      const descriptions = [formatter.format(date)];
+      if (hasNewTasks) descriptions.push('yeni görev var');
+      if (hasPlan) descriptions.push('günlük plan var');
+      button.type = 'button';
+      button.textContent = date.getDate();
+      button.setAttribute('aria-label', descriptions.join(', '));
+      button.classList.toggle('new-tasks', hasNewTasks);
+      button.classList.toggle('has-plan', hasPlan);
+      if (key === selected) button.setAttribute('aria-current', 'date');
+      button.onclick = () => {
+        showDay(key);
+        calendar.close();
+      };
+      cells.push(button);
+    }
+    byId('calendar-days').replaceChildren(...cells);
+    const key = dateKey(calendarMonth);
+    byId('month-prev').disabled = key === minDate;
+    byId('month-next').disabled = key === '9999-12-01';
+  }
+
+  dateInput.onclick = () => {
+    calendarMonth = toDate(selected);
+    calendarMonth.setDate(1);
+    renderCalendar();
+    calendar.showModal();
+  };
+  byId('month-prev').onclick = () => { calendarMonth.setMonth(calendarMonth.getMonth() - 1); renderCalendar(); };
+  byId('month-next').onclick = () => { calendarMonth.setMonth(calendarMonth.getMonth() + 1); renderCalendar(); };
+  let typingTimer;
+  function queuePlanSave(day) {
+    if (day.note || day.tasks.length || Object.keys(day.hours ?? {}).length) days[selected] = day;
+    else delete days[selected];
+    dirty = true;
+    status('Kaydediliyor…');
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(flushNote, 800);
+  }
+  noteInput.oninput = () => {
+    const day = currentDay();
+    day.note = noteInput.value;
+    queuePlanSave(day);
+  };
+  noteInput.onblur = flushNote;
+  const hourInputs = new Map();
+  for (let hour = 0; hour < 24; hour++) {
+    const time = String(hour).padStart(2, '0') + ':00';
+    const slot = document.createElement('details');
+    const caption = document.createElement('summary');
+    caption.textContent = time;
+    const preview = document.createElement('span');
+    preview.className = 'plan-preview';
+    const input = document.createElement('textarea');
+    input.rows = 3;
+    input.setAttribute('aria-label', time + ' planı');
+    input.oninput = () => {
+      const day = currentDay();
+      day.hours ??= {};
+      if (input.value) day.hours[time] = input.value;
+      else delete day.hours[time];
+      preview.textContent = input.value;
+      preview.hidden = !input.value.trim();
+      queuePlanSave(day);
+    };
+    input.onblur = flushNote;
+    slot.append(caption, input);
+    byId('hourly-plan').append(slot);
+    caption.append(preview);
+    hourInputs.set(time, {slot, input, preview});
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) flushNote();
+  });
+  window.addEventListener('pagehide', flushNote);
+  byId('task-form').onsubmit = event => {
+    event.preventDefault();
+    const value = taskInput.value.trim();
+    if (!value) return;
+    const day = currentDay();
+    day.tasks.push({id: newId(), text:value, done:false});
+    updateDay(day);
+    taskInput.value = '';
+    renderTasks();
+    taskInput.focus();
+  };
+  byId('export').onclick = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify({version:2, days, history}, null, 2)], {type:'application/json'}));
+    const download = document.createElement('a');
+    download.href = url;
+    download.download = 'gun-defteri-' + dateKey(new Date()) + '.json';
+    document.body.append(download);
+    download.click();
+    download.remove();
+    requestAnimationFrame(() => URL.revokeObjectURL(url));
+  };
+  byId('import').onclick = () => fileInput.click();
+  fileInput.onchange = async () => {
+    const file = fileInput.files[0];
+    fileInput.value = '';
+    if (!file) return;
+    try {
+      const backup = normalize(unpack(JSON.parse(await file.text())));
+      flushNote();
+      for (const [key, day] of Object.entries(backup.days)) {
+        const existing = days[key];
+        if (!existing) {
+          days[key] = day;
+          continue;
+        }
+        const notes = [existing.note, day.note].filter(Boolean);
+        if (day.note && !existing.note.split('\n\n').includes(day.note) && existing.note !== day.note) {
+          existing.note = notes.join('\n\n');
+        }
+        for (const [hour, plan] of Object.entries(day.hours ?? {})) {
+          if (!plan) continue;
+          existing.hours ??= {};
+          const current = existing.hours[hour];
+          if (!current) existing.hours[hour] = plan;
+          else if (!('\n\n' + current + '\n\n').includes('\n\n' + plan + '\n\n')) {
+            existing.hours[hour] = current + '\n\n' + plan;
+          }
+        }
+        const unmatched = new Set(existing.tasks);
+        for (const task of day.tasks) {
+          const match = [...unmatched].find(item => item.id === task.id) ??
+            (task.id.startsWith('legacy-') ? [...unmatched].find(item => item.text === task.text) : undefined);
+          if (match) unmatched.delete(match);
+          else existing.tasks.push(task);
+        }
+      }
+      const open = new Set(Object.values(days).flatMap(day => day.tasks.filter(task => !task.done).map(task => task.id)));
+      for (const item of backup.history) {
+        if (!open.has(item.id) && !history.some(entry => entry.id === item.id)) history.push(item);
+      }
+      save();
+      showDay(selected);
+    } catch {
+      status('Bu dosya geçerli bir Gün Defteri yedeği değil.');
+    }
+  };
+  byId('history-open').onclick = () => {
+    const entries = [...history].sort((a, b) => b.date.localeCompare(a.date));
+    byId('history-empty').hidden = entries.length > 0;
+    byId('history-list').replaceChildren(...entries.map(item => {
+      const row = document.createElement('li');
+      row.className = 'history-row';
+      const name = document.createElement('span');
+      name.textContent = item.text;
+      const date = document.createElement('span');
+      date.className = 'history-date';
+      date.textContent = formatter.format(toDate(item.date));
+      row.append(name, date);
+      return row;
+    }));
+    byId('history-dialog').showModal();
+  };
+  byId('history-close').onclick = () => byId('history-dialog').close();
+
+  // ---- Eşitleme ----
+  const syncKey = 'gun-defteri-sync';
+  const baseKey = 'gun-defteri-sync-base';
+  let syncing = false;
+  let syncAgain = false;
+  let syncTimer;
+
+  function readJson(key) {
+    try { return JSON.parse(localStorage.getItem(key)); }
+    catch { return null; }
+  }
+
+  function syncState(label, message) {
+    byId('sync-open').textContent = 'Eşitleme: ' + label;
+    if (message) byId('sync-message').textContent = message;
+  }
+
+  function scheduleSync(delay = 1500) {
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(sync, delay);
+  }
+
+  async function request(config, body) {
+    const response = await fetch(config.url + '/sync', {
+      method: body ? 'PUT' : 'GET',
+      headers: {Authorization: 'Bearer ' + config.key, 'Content-Type': 'application/json'},
+      body: body && JSON.stringify(body),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(15000)
+    });
+    if (response.status === 401) throw Error('auth');
+    if (response.status === 409) return {conflict: true};
+    if (!response.ok) throw Error('server');
+    return response.json();
+  }
+
+  async function syncOnce(config) {
+    const remote = await request(config);
+    const theirs = remote.data ? normalize(unpack({version: 2, ...remote.data})) : emptyData();
+    absorbStored();
+    let base = readJson(baseKey);
+    // Yerel kayıt kaybolduysa veya sunucu sıfırlandıysa ortak geçmiş yok sayılır:
+    // aksi halde eksik taraf "silinmiş" sanılır.
+    if (!base || base.url !== config.url || freshStore || remote.rev < base.rev) base = {data: emptyData()};
+    const mine = snapshot();
+    const merged = mergeData(base.data, mine, theirs);
+    let rev = remote.rev;
+    if (!same(merged, theirs)) {
+      const result = await request(config, {rev, data: merged});
+      if (result.conflict) return false;
+      rev = result.rev;
+    }
+    // Bağlantı sürerken yazılanlar korunur.
+    const shown = snapshot();
+    adopt(mergeData(mine, shown, merged));
+    clearTimeout(typingTimer);
+    if (persist()) {
+      freshStore = false;
+      localStorage.setItem(baseKey, JSON.stringify({url: config.url, rev, data: merged}));
+    }
+    // Değişiklik yoksa ekran yeniden çizilmez; odak yerinde kalır.
+    if (!same(shown, snapshot())) refresh();
+    if (!same(snapshot(), merged)) syncAgain = true;
+    return true;
+  }
+
+  async function sync() {
+    const config = readJson(syncKey);
+    if (!config || blocked) return;
+    if (syncing) {
+      syncAgain = true;
+      return;
+    }
+    syncing = true;
+    syncAgain = false;
+    try {
+      flushNote();
+      let done = false;
+      for (let attempt = 0; attempt < 5 && !done; attempt++) done = await syncOnce(config);
+      if (!done) throw Error('busy');
+      const time = new Date().toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'});
+      syncState('✓ ' + time, 'Eşitlendi · ' + time);
+    } catch (error) {
+      if (error.message === 'auth') syncState('şifre yanlış', 'Şifre yanlış. Sunucudaki şifreyle aynı olmalı.');
+      else syncState('bekliyor', 'Sunucuya ulaşılamadı. Değişikliklerin bu cihazda; bağlantı gelince gönderilecek.');
+    } finally {
+      syncing = false;
+      if (syncAgain) scheduleSync();
+    }
+  }
+
+  byId('sync-open').onclick = () => {
+    const config = readJson(syncKey);
+    byId('sync-url').value = config?.url ?? '';
+    byId('sync-key').value = config?.key ?? '';
+    byId('sync-dialog').showModal();
+  };
+  byId('sync-close').onclick = () => byId('sync-dialog').close();
+  byId('sync-form').onsubmit = event => {
+    event.preventDefault();
+    const url = byId('sync-url').value.trim().replace(/\/+$/, '').replace(/\/sync$/, '');
+    const key = byId('sync-key').value.trim();
+    if (!/^(https:\/\/[^\s/]+|http:\/\/(127\.0\.0\.1|localhost)(:\d+)?)/.test(url)) {
+      byId('sync-message').textContent = 'Adres https:// ile başlamalı.';
+      return;
+    }
+    // Şifre HTTP başlığında gider; Türkçe harf ve boşluk kullanılamaz.
+    if (!/^[!-~]{12,}$/.test(key)) {
+      byId('sync-message').textContent = 'Şifre en az 12 karakter olmalı; Türkçe harf ve boşluk içermemeli.';
+      return;
+    }
+    try { localStorage.setItem(syncKey, JSON.stringify({url, key})); }
+    catch {
+      byId('sync-message').textContent = 'Ayar kaydedilemedi.';
+      return;
+    }
+    syncState('bağlanıyor', 'Bağlanıyor…');
+    sync();
+  };
+  byId('sync-off').onclick = () => {
+    localStorage.removeItem(syncKey);
+    localStorage.removeItem(baseKey);
+    clearTimeout(syncTimer);
+    syncState('kapalı', 'Eşitleme kapatıldı. Notların bu cihazda duruyor.');
+  };
+  window.addEventListener('online', () => sync());
+  document.addEventListener('visibilitychange', () => sync());
+  setInterval(() => { if (!document.hidden) sync(); }, 30000);
+
+  // Android uygulamasında dosya indirme çalışmadığı için düğme gizlenir.
+  if (window.__TAURI_INTERNALS__ && /Android/i.test(navigator.userAgent)) byId('export').hidden = true;
+
+  showDay(selected);
+  if (readJson(syncKey)) {
+    syncState('bağlanıyor');
+    sync();
+  }
+</script>
+</body>
+</html>
