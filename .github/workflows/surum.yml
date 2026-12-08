@@ -51,6 +51,7 @@ jobs:
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SURUM: 1.0.${{ github.run_number }}
         with:
           tagName: v1.0.${{ github.run_number }}
           releaseName: Gün Defteri 1.0.${{ github.run_number }}

@@ -43,9 +43,15 @@ jobs:
         with:
           node-version: 24
       - uses: dtolnay/rust-toolchain@stable
+      - name: Sürüm numarası
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "SURUM=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName 2>/dev/null | sed 's/^v//' || true)" >> "$GITHUB_ENV"
       - run: npm install
       - run: npx tauri icon assets/icon.svg
-      - run: npx tauri build
+      - shell: bash
+        run: npx tauri build ${SURUM:+--config "{\"version\":\"$SURUM\"}"}
       - uses: actions/upload-artifact@v6
         with:
           name: gun-defteri-windows
@@ -62,10 +68,16 @@ jobs:
           node-version: 24
       - uses: dtolnay/rust-toolchain@stable
       - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev libssl-dev libayatana-appindicator3-dev patchelf
+      - name: Sürüm numarası
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "SURUM=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName 2>/dev/null | sed 's/^v//' || true)" >> "$GITHUB_ENV"
       - run: npm install
       - run: npm test
       - run: npx tauri icon assets/icon.svg
-      - run: npx tauri build
+      - shell: bash
+        run: npx tauri build ${SURUM:+--config "{\"version\":\"$SURUM\"}"}
       - uses: actions/upload-artifact@v6
         with:
           name: gun-defteri-linux
@@ -91,6 +103,11 @@ jobs:
           targets: aarch64-linux-android
       - name: NDK yolunu ayarla
         run: echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+      - name: Sürüm numarası
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "SURUM=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName 2>/dev/null | sed 's/^v//' || true)" >> "$GITHUB_ENV"
       - run: npm install
       - run: npx tauri icon assets/icon.svg
       - run: npx tauri android init --ci
@@ -98,7 +115,7 @@ jobs:
         run: npx tauri icon assets/icon.svg
       - name: Widget ve hatırlatmalar
         run: node scripts/android-ekle.mjs
-      - run: npx tauri android build --debug --apk --target aarch64
+      - run: npx tauri android build --debug --apk --target aarch64 ${SURUM:+--config "{\"version\":\"$SURUM\"}"}
       - uses: actions/upload-artifact@v6
         with:
           name: gun-defteri-android

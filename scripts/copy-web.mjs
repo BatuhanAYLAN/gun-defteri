@@ -1,9 +1,11 @@
 // index.html tek kaynaktır; uygulama derlenirken dist/ klasörüne kopyalanır.
-import { copyFileSync, mkdirSync } from 'node:fs';
+// Menüdeki sürüm yazısı derlenen sürümle doldurulur (SURUM ortam değişkeni, yoksa tauri.conf.json).
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
-mkdirSync(fileURLToPath(new URL('dist/', root)), { recursive: true });
-copyFileSync(fileURLToPath(new URL('index.html', root)), fileURLToPath(new URL('dist/index.html', root)));
-mkdirSync(fileURLToPath(new URL('dist/assets/', root)), { recursive: true });
-copyFileSync(fileURLToPath(new URL('assets/egg.jpg', root)), fileURLToPath(new URL('dist/assets/egg.jpg', root)));
+const path = name => fileURLToPath(new URL(name, root));
+const version = process.env.SURUM || JSON.parse(readFileSync(path('src-tauri/tauri.conf.json'), 'utf8')).version;
+mkdirSync(path('dist/assets/'), { recursive: true });
+writeFileSync(path('dist/index.html'), readFileSync(path('index.html'), 'utf8').replace(/(<button id="version"[^>]*>Sürüm )[^<]*/, (_, start) => start + version));
+copyFileSync(path('assets/egg.jpg'), path('dist/assets/egg.jpg'));
