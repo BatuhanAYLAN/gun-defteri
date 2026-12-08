@@ -1,0 +1,46 @@
+name: Sürüm
+
+# Uygulama değişince Windows ve Linux için imzalı sürüm yayınlar; sunucuya dokunmaz.
+on:
+  push:
+    branches: [main]
+    paths: [index.html, "src-tauri/**", .github/workflows/surum.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: surum
+
+jobs:
+  yayinla:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    env:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+    steps:
+      - name: İmza anahtarı eklenmemişse atla
+        if: env.TAURI_SIGNING_PRIVATE_KEY == ''
+        run: echo "::warning::TAURI_SIGNING_PRIVATE_KEY yok, sürüm yayınlanmadı"
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@stable
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev libssl-dev libayatana-appindicator3-dev patchelf
+      - run: npm install
+      - run: npm test
+      - run: npx tauri icon assets/icon.svg
+      - if: env.TAURI_SIGNING_PRIVATE_KEY != ''
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v1.0.${{ github.run_number }}
+          releaseName: Gün Defteri 1.0.${{ github.run_number }}
+          args: >-
+            --config '{"version":"1.0.${{ github.run_number }}","bundle":{"createUpdaterArtifacts":true}}'

@@ -5,3 +5,5 @@ src-tauri/gen/
 .wrangler/
 .dev.vars
 *.onceki.html
+*.key
+*.jks

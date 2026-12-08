@@ -62,7 +62,7 @@ test('tarayıcı kaydı boşsa disk yedeğinden döner ve yedek silinmez', async
     days: {'2026-01-01': {note: '', tasks: [{id: 'z', text: 'Z', done: false}]}}});
   const {stored, net} = await start({seed: [], invoke: async (command, args) => {
     if (command === 'read_backup') return file;
-    file = args.data;
+    if (command === 'write_backup') file = args.data;
   }});
   assert.equal(stored(), 'Z');
   assert.match(file, /"Z"/);
@@ -73,7 +73,7 @@ test('yedek okunamazsa dosyanın üzerine yazılmaz', async () => {
   let writes = 0;
   await start({invoke: async command => {
     if (command === 'read_backup') throw Error('io');
-    writes++;
+    if (command === 'write_backup') writes++;
   }});
   assert.equal(writes, 0);
 });

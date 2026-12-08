@@ -9,6 +9,12 @@ Görev listesi, saatlik günlük plan ve takvim. Veriler cihazda durur (uygulama
 
 Windows ve Linux uygulamasında pencereyi kapatmak uygulamayı sistem tepsisine alır. Tamamen kapatmak için tepsi simgesinden *Çıkış*.
 
+## Güncelleme
+
+Windows ve Linux (AppImage) uygulaması yeni sürümü kendisi bulur: *Güncelleme geldi · Yükle*. Android güncellemesi Play Store'dan gelir.
+
+Bunun için depo herkese açık olmalı ve *Settings → Secrets → Actions* altında `TAURI_SIGNING_PRIVATE_KEY` ile `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` bulunmalı.
+
 ## Geliştirme
 
 Gerekenler: Node 24, Rust (stable). Linux'ta ayrıca `webkit2gtk-4.1`, `librsvg` ve `libayatana-appindicator`.

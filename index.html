@@ -142,7 +142,7 @@
 <body>
 <header><div class="bar">
   <div class="brand"><span class="logo" aria-hidden="true">▤</span><span>Gün Defteri<span class="status" id="status" role="status">Bu cihazda saklanır.</span></span></div>
-  <div class="tools"><button id="sync-open" type="button" aria-haspopup="dialog">Eşitleme: kapalı</button><button type="button" popovertarget="menu">Menü</button></div>
+  <div class="tools"><button id="update" class="primary" type="button" hidden>Güncelleme geldi · Yükle</button><button id="sync-open" type="button" aria-haspopup="dialog">Eşitleme: kapalı</button><button type="button" popovertarget="menu">Menü</button></div>
   <div id="menu" popover><label class="theme-row">Tema<select id="theme-select"><option value="light">Aydınlık</option><option value="dark">Karanlık</option><option value="aperture">Aperture</option></select></label><label class="theme-row">Saat seçimi<select id="picker-select"><option value="buttons">Düğmeler</option><option value="wheel">Çark</option></select></label><label class="theme-row" id="color-row">Arka plan<input id="theme-color" type="color" value="#5936ad"></label><label class="theme-row" id="front-row" title="Tarih kutusu, kartlar, düğmeler ve vurgu yazılarının rengi">Ön plan<input id="front-color" type="color" value="#5936ad"></label><div class="theme-row" title="Saatlik plandan kaç dakika önce bildirim gelsin? Kutuyu boş bırakırsan o hatırlatma kapanır.">Hatırlatma (dk önce)<span class="remind-boxes"><input class="remind" type="number" min="1" max="1440" placeholder="–" aria-label="1. hatırlatma, dakika"><input class="remind" type="number" min="1" max="1440" placeholder="–" aria-label="2. hatırlatma, dakika"></span></div><button id="history-open" type="button">Yapılanlar geçmişi</button><button id="export" type="button">Yedek indir</button><button id="import" type="button">Yedek aç</button><input id="file" type="file" accept=".json,application/json" hidden></div>
 </div></header>
 <main>
@@ -1231,8 +1231,28 @@
   }
   planReminders();
 
+  // Yalnızca masaüstünde sürüm döner. Depo erişilemezse sessizce geçilir.
+  async function checkUpdate() {
+    try { byId('update').hidden = !(await invoke('check_update')); }
+    catch { /* Çevrimdışıyken denetim atlanır. */ }
+  }
+  byId('update').onclick = async () => {
+    flushNote();
+    byId('update').disabled = true;
+    status('Güncelleme indiriliyor…');
+    try {
+      await disk;
+      await invoke('install_update');
+    } catch {
+      status('Güncelleme yüklenemedi.');
+      byId('update').disabled = false;
+    }
+  };
+
   showDay(selected);
   if (invoke) {
+    checkUpdate();
+    setInterval(checkUpdate, 3600000);
     restored = restore();
     backup();
   }
