@@ -96,6 +96,8 @@ jobs:
       - run: npx tauri android init --ci
       - name: Uygulama simgesi
         run: npx tauri icon assets/icon.svg
+      - name: Widget ve hatırlatmalar
+        run: node scripts/android-ekle.mjs
       - run: npx tauri android build --debug --apk --target aarch64
       - uses: actions/upload-artifact@v6
         with:

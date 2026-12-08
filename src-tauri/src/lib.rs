@@ -30,6 +30,27 @@ fn write_backup(app: AppHandle, data: String) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+/// Telefondaki hatırlatma alarmları için dakika listesi (örn. "[30,15]"); yedek.json'un yanına yazılır.
+#[tauri::command]
+fn set_reminders(app: AppHandle, leads: String) -> Result<(), String> {
+    let path = backup_path(&app)?.with_file_name("hatirlatma.json");
+    fs::write(path, leads).map_err(|e| e.to_string())
+}
+
+/// Widget'ta işaretlenen görevleri bir kez döndürür ve dosyayı siler.
+#[tauri::command]
+fn take_widget_actions(app: AppHandle) -> Result<Option<String>, String> {
+    let path = backup_path(&app)?.with_file_name("widget-islemler.json");
+    match fs::read_to_string(&path) {
+        Ok(text) => {
+            let _ = fs::remove_file(&path);
+            Ok(Some(text))
+        }
+        Err(e) if e.kind() == ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
 #[cfg(desktop)]
 fn show(app: &AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
@@ -121,7 +142,7 @@ pub fn run() {
     #[cfg(desktop)]
     let builder = with_tray(builder);
     builder
-        .invoke_handler(tauri::generate_handler![read_backup, write_backup, check_update, install_update])
+        .invoke_handler(tauri::generate_handler![read_backup, write_backup, set_reminders, take_widget_actions, check_update, install_update])
         .run(tauri::generate_context!())
         .expect("Gün Defteri başlatılamadı");
 }

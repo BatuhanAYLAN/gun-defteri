@@ -184,7 +184,7 @@
   <div class="calendar-grid" id="calendar-days"></div>
   <p class="empty">Yeşil: yeni görev · Mor: günlük plan</p>
 </dialog>
-<dialog id="egg" aria-label="Sürpriz"><form method="dialog"><button class="remove" aria-label="Kapat">×</button></form><img src="assets/egg.webp" alt="Gözlüklü bir babun ofiste kod yazıyor" width="800" height="800" loading="lazy"></dialog>
+<dialog id="egg" aria-label="Sürpriz"><form method="dialog"><button class="remove" aria-label="Kapat">×</button></form><img src="assets/egg.jpg" alt="Bir babun dizüstü bilgisayarda yazıyor" width="800" height="800" loading="lazy"></dialog>
 <dialog id="history-dialog" aria-labelledby="history-title">
   <div class="card-head"><h2 id="history-title">Yapılanlar geçmişi</h2><button id="history-close" type="button">Kapat</button></div>
   <p id="history-empty" class="empty">Henüz tamamlanmış görev yok.</p>
@@ -1219,27 +1219,47 @@
     remindTimer = setTimeout(planReminders, 1500);
   }
 
-  // Android: eski kurulumlar silinir, önümüzdeki 7 günün hatırlatmaları yeniden kurulur.
+  // Android: alarmları uygulamanın Android tarafı kurar (yedek.json'daki planlara bakar;
+  // uygulama kapalıyken ve telefon yeniden başlayınca da çalışır). Buradan yalnızca
+  // dakikalar bildirilir ve bildirim izni istenir. Eski sürümün kurduğu bildirimler silinir.
   let planning = Promise.resolve();
   function planReminders() {
     if (!scheduleAhead) return;
     planning = planning.then(async () => {
       let old = [];
       try { old = JSON.parse(stored(remindIdsKey)) ?? []; } catch { /* boş say */ }
-      if (old.length) await invoke('plugin:notification|cancel', {notifications: old}).catch(() => {});
-      const now = Date.now();
-      const list = leads.length && await notifyAllowed(true) ? reminders(now, now + 7 * 1440 * 60000) : [];
-      const done = [];
-      for (const {at, ...options} of list) {
-        try {
-          await invoke('plugin:notification|notify', {options: {...options, schedule: {at: {date: new Date(at).toISOString(), repeating: false, allowWhileIdle: true}}}});
-          done.push(options.id);
-        } catch { /* kurulamayan atlanır */ }
+      if (old.length) {
+        await invoke('plugin:notification|cancel', {notifications: old}).catch(() => {});
+        remember(remindIdsKey, '[]');
       }
-      remember(remindIdsKey, JSON.stringify(done));
+      if (leads.length) await notifyAllowed(true);
+      await invoke('set_reminders', {leads: JSON.stringify(leads)}).catch(() => {});
     });
   }
 
+  // Ana ekran widget'ında işaretlenen görevler uygulama açılınca buraya işlenir.
+  async function applyWidgetActions() {
+    if (!scheduleAhead || !await restored) return;
+    let list = [];
+    try { list = JSON.parse(await invoke('take_widget_actions') ?? '[]'); } catch { return; }
+    let changed = false;
+    for (const {date, id, done} of Array.isArray(list) ? list : []) {
+      const task = days[date]?.tasks.find(item => item.id === id);
+      if (!task || task.done === Boolean(done)) continue;
+      history = history.filter(entry => entry.id !== id);
+      task.done = Boolean(done);
+      if (task.done) {
+        task.completedOn = date;
+        history.push({id, text: task.text, date});
+      } else delete task.completedOn;
+      changed = true;
+    }
+    if (changed) {
+      save();
+      refresh();
+    }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) applyWidgetActions(); });
   // Bilgisayar ve tarayıcı: her 20 saniyede zamanı gelen hatırlatma gönderilir.
   // Uyku sonrası birikenlerden yalnızca son 5 dakikadakiler gösterilir.
   let remindedUntil = Date.now();
@@ -1280,6 +1300,7 @@
     checkUpdate();
     setInterval(checkUpdate, 3600000);
     restored = restore();
+    applyWidgetActions();
     backup();
   }
   if (readJson(syncKey)) {
