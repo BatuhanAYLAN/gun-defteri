@@ -124,7 +124,8 @@
   .theme-row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:0 14px}
   .theme-row[hidden]{display:none}
   .theme-row :is(select,input){font:inherit;color:inherit;min-height:36px;border:1px solid var(--line);border-radius:10px;background:transparent}
-  .theme-row input[type=text]{width:7.5em;padding:0 8px;text-align:center}
+  .remind-boxes{display:flex;gap:6px}
+  .theme-row input[type=number]{width:4.2em;padding:0 4px;text-align:center}
   .theme-row option{background:Canvas;color:CanvasText}
   /* Aperture: siyah zemin, solda mavi, sağda turuncu hüzme */
   :root.aperture[data-theme="dark"]{background:#000;--accent:#6cc4ff;--muted:#b8bcc6;--line:#2a2d36;--soft:#10202f}
@@ -142,7 +143,7 @@
 <header><div class="bar">
   <div class="brand"><span class="logo" aria-hidden="true">▤</span><span>Gün Defteri<span class="status" id="status" role="status">Bu cihazda saklanır.</span></span></div>
   <div class="tools"><button id="sync-open" type="button" aria-haspopup="dialog">Eşitleme: kapalı</button><button type="button" popovertarget="menu">Menü</button></div>
-  <div id="menu" popover><label class="theme-row">Tema<select id="theme-select"><option value="light">Aydınlık</option><option value="dark">Karanlık</option><option value="aperture">Aperture</option></select></label><label class="theme-row">Saat seçimi<select id="picker-select"><option value="buttons">Düğmeler</option><option value="wheel">Çark</option></select></label><label class="theme-row" id="color-row">Arka plan<input id="theme-color" type="color" value="#5936ad"></label><label class="theme-row" title="Saatlik plandan kaç dakika önce bildirim gelsin? Boş bırakırsan kapanır.">Hatırlatma (dk önce)<input id="remind-input" type="text" inputmode="numeric" placeholder="kapalı" autocomplete="off"></label><button id="history-open" type="button">Yapılanlar geçmişi</button><button id="export" type="button">Yedek indir</button><button id="import" type="button">Yedek aç</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+  <div id="menu" popover><label class="theme-row">Tema<select id="theme-select"><option value="light">Aydınlık</option><option value="dark">Karanlık</option><option value="aperture">Aperture</option></select></label><label class="theme-row">Saat seçimi<select id="picker-select"><option value="buttons">Düğmeler</option><option value="wheel">Çark</option></select></label><label class="theme-row" id="color-row">Arka plan<input id="theme-color" type="color" value="#5936ad"></label><div class="theme-row" title="Saatlik plandan kaç dakika önce bildirim gelsin? Kutuyu boş bırakırsan o hatırlatma kapanır.">Hatırlatma (dk önce)<span class="remind-boxes"><input class="remind" type="number" min="1" max="1440" placeholder="–" aria-label="1. hatırlatma, dakika"><input class="remind" type="number" min="1" max="1440" placeholder="–" aria-label="2. hatırlatma, dakika"></span></div><button id="history-open" type="button">Yapılanlar geçmişi</button><button id="export" type="button">Yedek indir</button><button id="import" type="button">Yedek aç</button><input id="file" type="file" accept=".json,application/json" hidden></div>
 </div></header>
 <main>
   <div class="hero">
@@ -1113,11 +1114,12 @@
   const parseLeads = text => [...new Set(String(text).split(/[^0-9]+/).filter(Boolean).map(Number))]
     .filter(minutes => minutes > 0 && minutes <= 1440).sort((a, b) => b - a);
   let leads = parseLeads(stored(remindKey) ?? '30, 15');
-  const remindInput = byId('remind-input');
-  remindInput.value = leads.join(', ');
-  remindInput.onchange = async () => {
-    leads = parseLeads(remindInput.value);
-    remindInput.value = leads.join(', ');
+  const remindBoxes = [...document.querySelectorAll('.remind')];
+  remindBoxes.forEach((box, index) => { box.value = leads[index] ?? ''; });
+  for (const box of remindBoxes) box.onchange = async () => {
+    leads = parseLeads(remindBoxes.map(input => input.value).join(' '));
+    // Kutular yerinde kalır; yalnızca geçersiz değer (0, 1440'tan büyük) silinir.
+    for (const input of remindBoxes) if (!parseLeads(input.value).length) input.value = '';
     remember(remindKey, leads.join(', '));
     if (leads.length && !await notifyAllowed(true)) status('Bildirim izni verilmedi; hatırlatmalar gelmeyecek.');
     else status(leads.length ? 'Hatırlatma: ' + leads.join(' ve ') + ' dk önce.' : 'Hatırlatmalar kapatıldı.');
