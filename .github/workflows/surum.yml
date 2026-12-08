@@ -35,6 +35,18 @@ jobs:
       - run: npm install
       - run: npm test
       - run: npx tauri icon assets/icon.svg
+      # Anahtar yokken sürüm yayınlanmaz; paketler yine de indirilebilsin.
+      - if: env.TAURI_SIGNING_PRIVATE_KEY == ''
+        run: npx tauri build
+      - if: env.TAURI_SIGNING_PRIVATE_KEY == ''
+        uses: actions/upload-artifact@v6
+        with:
+          name: paket-${{ runner.os }}
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/deb/*.deb
+            src-tauri/target/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
       - if: env.TAURI_SIGNING_PRIVATE_KEY != ''
         uses: tauri-apps/tauri-action@v0
         env:
