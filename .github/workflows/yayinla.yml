@@ -44,6 +44,7 @@ jobs:
           node-version: 24
       - uses: dtolnay/rust-toolchain@stable
       - run: npm install
+      - run: npx tauri icon assets/icon.svg
       - run: npx tauri build
       - uses: actions/upload-artifact@v6
         with:
@@ -69,9 +70,10 @@ jobs:
       - name: NDK yolunu ayarla
         run: echo "NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
       - run: npm install
+      - run: npx tauri icon assets/icon.svg
       - run: npx tauri android init --ci
       - name: Uygulama simgesi
-        run: npx tauri icon assets/icon.png
+        run: npx tauri icon assets/icon.svg
       - run: npx tauri android build --debug --apk --target aarch64
       - uses: actions/upload-artifact@v6
         with:
