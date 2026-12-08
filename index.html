@@ -686,11 +686,38 @@
     renderTasks();
     taskInput.focus();
   };
-  byId('export').onclick = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify({version:2, days, history}, null, 2)], {type:'application/json'}));
+  byId('export').onclick = async () => {
+    flushNote();
+    const blob = new Blob([JSON.stringify({version:2, days, history}, null, 2)], {type:'application/json'});
+    const name = 'gun-defteri-' + dateKey(new Date()) + '.json';
+    // Destekleyen yerlerde (Windows uygulaması, Chrome, Edge) kaydetme yeri sorulur.
+    if (window.showSaveFilePicker) {
+      let handle;
+      try {
+        handle = await window.showSaveFilePicker({
+          suggestedName: name,
+          types: [{description: 'Gün Defteri yedeği', accept: {'application/json': ['.json']}}]
+        });
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+        handle = null;
+      }
+      if (handle) {
+        try {
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          status('Yedek kaydedildi: ' + handle.name);
+        } catch {
+          status('Yedek kaydedilemedi. Başka bir klasör dene.');
+        }
+        return;
+      }
+    }
+    const url = URL.createObjectURL(blob);
     const download = document.createElement('a');
     download.href = url;
-    download.download = 'gun-defteri-' + dateKey(new Date()) + '.json';
+    download.download = name;
     document.body.append(download);
     download.click();
     download.remove();
