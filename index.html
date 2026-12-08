@@ -137,13 +137,15 @@
   .aperture[data-theme="dark"] section.card:last-child{border-color:#ff8a0088}
   :root.aperture[data-theme="dark"] .primary{background:#b85c00;border-color:#ff9a2e}
   .aperture[data-theme="dark"] .logo{background:linear-gradient(90deg,#0a84ff 50%,#ff8a00 50%);color:#000}
+  #menu #version{font-size:.78rem;color:var(--muted);text-align:center}
+  #egg img{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain;border-radius:12px}
 </style>
 </head>
 <body>
 <header><div class="bar">
   <div class="brand"><span class="logo" aria-hidden="true">▤</span><span>Gün Defteri<span class="status" id="status" role="status">Bu cihazda saklanır.</span></span></div>
   <div class="tools"><button id="update" class="primary" type="button" hidden>Güncelleme geldi · Yükle</button><button id="sync-open" type="button" aria-haspopup="dialog">Eşitleme: kapalı</button><button type="button" popovertarget="menu">Menü</button></div>
-  <div id="menu" popover><label class="theme-row">Tema<select id="theme-select"><option value="light">Aydınlık</option><option value="dark">Karanlık</option><option value="aperture">Aperture</option></select></label><label class="theme-row">Saat seçimi<select id="picker-select"><option value="buttons">Düğmeler</option><option value="wheel">Çark</option></select></label><label class="theme-row" id="color-row">Arka plan<input id="theme-color" type="color" value="#5936ad"></label><label class="theme-row" id="front-row" title="Tarih kutusu, kartlar, düğmeler ve vurgu yazılarının rengi">Ön plan<input id="front-color" type="color" value="#5936ad"></label><div class="theme-row" title="Saatlik plandan kaç dakika önce bildirim gelsin? Kutuyu boş bırakırsan o hatırlatma kapanır.">Hatırlatma (dk önce)<span class="remind-boxes"><input class="remind" type="number" min="1" max="1440" placeholder="–" aria-label="1. hatırlatma, dakika"><input class="remind" type="number" min="1" max="1440" placeholder="–" aria-label="2. hatırlatma, dakika"></span></div><button id="history-open" type="button">Yapılanlar geçmişi</button><button id="export" type="button">Yedek indir</button><button id="import" type="button">Yedek aç</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+  <div id="menu" popover><label class="theme-row">Tema<select id="theme-select"><option value="light">Aydınlık</option><option value="dark">Karanlık</option><option value="aperture">Aperture</option></select></label><label class="theme-row">Saat seçimi<select id="picker-select"><option value="buttons">Düğmeler</option><option value="wheel">Çark</option></select></label><label class="theme-row" id="color-row">Arka plan<input id="theme-color" type="color" value="#5936ad"></label><label class="theme-row" id="front-row" title="Tarih kutusu, kartlar, düğmeler ve vurgu yazılarının rengi">Ön plan<input id="front-color" type="color" value="#5936ad"></label><div class="theme-row" title="Saatlik plandan kaç dakika önce bildirim gelsin? Kutuyu boş bırakırsan o hatırlatma kapanır.">Hatırlatma (dk önce)<span class="remind-boxes"><input class="remind" type="number" min="1" max="1440" placeholder="–" aria-label="1. hatırlatma, dakika"><input class="remind" type="number" min="1" max="1440" placeholder="–" aria-label="2. hatırlatma, dakika"></span></div><button id="history-open" type="button">Yapılanlar geçmişi</button><button id="export" type="button">Yedek indir</button><button id="import" type="button">Yedek aç</button><input id="file" type="file" accept=".json,application/json" hidden><button id="version" type="button" hidden></button></div>
 </div></header>
 <main>
   <div class="hero">
@@ -182,6 +184,7 @@
   <div class="calendar-grid" id="calendar-days"></div>
   <p class="empty">Yeşil: yeni görev · Mor: günlük plan</p>
 </dialog>
+<dialog id="egg" aria-label="Sürpriz"><form method="dialog"><button class="remove" aria-label="Kapat">×</button></form><img src="assets/egg.webp" alt="Gözlüklü bir babun ofiste kod yazıyor" width="800" height="800" loading="lazy"></dialog>
 <dialog id="history-dialog" aria-labelledby="history-title">
   <div class="card-head"><h2 id="history-title">Yapılanlar geçmişi</h2><button id="history-close" type="button">Kapat</button></div>
   <p id="history-empty" class="empty">Henüz tamamlanmış görev yok.</p>
@@ -850,6 +853,15 @@
       return option;
     }));
     const value = () => values[Math.max(0, Math.min(values.length - 1, Math.round((element.scrollTop || 0) / 44)))];
+    // Fare tekerleği bir tıkta tek satır ilerler; dokunmatik yüzeyin küçük adımları biriktirilir.
+    let turned = 0;
+    element.addEventListener('wheel', event => {
+      event.preventDefault();
+      turned += event.deltaY;
+      if (Math.abs(turned) < 40) return;
+      element.scrollTop = (Math.round(element.scrollTop / 44) + Math.sign(turned)) * 44;
+      turned = 0;
+    }, {passive: false});
     return {element, value};
   };
   const hourWheel = column('Saat', Array.from({length: 24}, (_, index) => String((index + 1) % 24).padStart(2, '0')));
@@ -986,7 +998,17 @@
     }));
     byId('history-dialog').showModal();
   };
-  byId('menu').onclick = event => { if (event.target.closest('button')) byId('menu').hidePopover(); };
+  byId('menu').onclick = event => { const button = event.target.closest('button'); if (button && button.id !== 'version') byId('menu').hidePopover(); };
+  let eggClicks = 0;
+  let eggTimer;
+  byId('version').onclick = () => {
+    clearTimeout(eggTimer);
+    eggTimer = setTimeout(() => { eggClicks = 0; }, 2000);
+    if (++eggClicks < 4) return;
+    eggClicks = 0;
+    byId('menu').hidePopover();
+    byId('egg').showModal();
+  };
   byId('history-close').onclick = () => byId('history-dialog').close();
 
   // ---- Eşitleme ----
@@ -1251,6 +1273,10 @@
 
   showDay(selected);
   if (invoke) {
+    invoke('plugin:app|version').then(version => {
+      byId('version').textContent = 'Sürüm ' + version;
+      byId('version').hidden = false;
+    }).catch(() => {});
     checkUpdate();
     setInterval(checkUpdate, 3600000);
     restored = restore();
