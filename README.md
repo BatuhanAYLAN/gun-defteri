@@ -1,6 +1,6 @@
 # Gün Defteri
 
-Görev listesi, saatlik günlük plan ve takvim. Veriler cihazda durur; istersen kendi sunucunla cihazlar arasında eşitlenir.
+Görev listesi, saatlik günlük plan ve takvim. Veriler cihazda durur (uygulamada ayrıca diskte `yedek.json` olarak); istersen kendi sunucunla cihazlar arasında eşitlenir.
 
 ## Kullanım
 

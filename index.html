@@ -12,6 +12,12 @@
   button,input,textarea{font:inherit;color:inherit}
   button{cursor:pointer;border:1px solid var(--line);background:white;border-radius:12px;min-height:44px;padding:8px 14px}
   button:hover{background:var(--soft)}
+  button{transition:transform .1s ease-out}
+  button:active:not(:disabled){transform:scale(.96)}
+  @media(prefers-reduced-motion:reduce){button{transition:none}button:active:not(:disabled){transform:none;filter:brightness(.92)}}
+  #menu{position:fixed;inset:auto;top:calc(env(safe-area-inset-top) + 62px);right:max(16px,calc((100% - 1060px)/2));margin:0;padding:6px;border:1px solid var(--line);border-radius:16px;background:white;color:inherit;box-shadow:0 12px 32px #241d3533}
+  #menu:popover-open{display:grid;gap:2px;min-width:220px}
+  #menu button{border:0;text-align:left}
   :focus-visible{outline:3px solid #9569e5;outline-offset:3px}
   header{background:white;border-bottom:1px solid var(--line)}
   .bar,main{width:min(1060px,calc(100% - 32px));margin:auto}
@@ -19,11 +25,13 @@
   .brand{display:flex;align-items:center;gap:10px;font-weight:750}
   .logo{display:grid;place-items:center;background:var(--accent);color:white;border-radius:11px;width:36px;height:36px}
   .tools,.date-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .bar{flex-wrap:nowrap}.brand{min-width:0;line-height:1.25}.tools{flex:none;flex-wrap:nowrap}
   .tools button{font-size:.82rem}
-  main{padding:40px 0}
-  .hero{background:#ebe1fa;border:1px solid #e4d7f4;border-radius:24px;padding:clamp(18px,4vw,38px);margin-bottom:20px;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+  @media(max-width:420px){.logo{display:none}.tools button{padding-inline:10px}}
+  main{padding:24px 0}
+  .hero{background:#ebe1fa;border:1px solid #e4d7f4;border-radius:24px;padding:clamp(14px,2.5vw,22px);margin-bottom:20px;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
   h1,h2,p{margin:0}
-  h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.05;letter-spacing:-.05em;margin-top:8px}
+  h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.1;letter-spacing:-.02em;margin-top:2px}
   .eyebrow{color:var(--accent);font-size:.88rem;font-weight:700}
   .date-nav button{min-width:44px;padding-inline:10px}
   input[type=date]{min-height:44px;max-width:100%;padding:7px;border:1px solid var(--line);border-radius:12px;background:white}
@@ -46,19 +54,21 @@
   li input:checked + span{text-decoration:line-through;color:var(--muted)}
   .remove{border:0;color:var(--muted);min-width:44px;padding:0;font-size:1.2rem}
   .empty,.status{color:var(--muted);font-size:.88rem;margin-top:12px}
-  #status{min-height:1.4em}
+  #status{display:block;font-weight:400;font-size:.78rem;margin:0;color:var(--muted)}
   dialog{border:1px solid var(--line);border-radius:20px;padding:24px;width:min(600px,calc(100% - 32px));max-height:80vh;color:inherit}
   dialog::backdrop{background:#241d3580}
   .history-row{display:block;padding:12px 0;overflow-wrap:anywhere}
   .history-date{display:block;color:var(--muted);font-size:.82rem;margin-top:4px}
   #calendar{width:min(390px,calc(100% - 24px))}
   .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
-  .calendar-grid button{padding:4px;min-height:36px}
+  .calendar-grid button{padding:4px;min-height:44px}
+  #calendar{padding:16px}
   .calendar-grid .new-tasks{background:#dcefe6;color:#14563c;font-weight:700}
   .calendar-grid [aria-current="date"]{border:2px solid var(--accent)}
   @media(max-width:700px){main{padding-top:20px}.grid{grid-template-columns:1fr}.hero{align-items:start}.date-nav{gap:4px}}
   :root[data-theme="dark"]{color-scheme:dark;color:#f4eefb;background:#171320;--accent:#cbb2ff;--muted:#c3b9d0;--line:#494054;--soft:#37294b}
   [data-theme="dark"] :is(header,button,input[type=date],section.card,dialog){background:#231c30}
+  [data-theme="dark"] #menu{background:#231c30}
   [data-theme="dark"] :is(button:hover,.pill){background:var(--soft)}
   [data-theme="dark"] .hero{background:#302241;border-color:var(--line)}
   [data-theme="dark"] :is(input[type=text],textarea){background:#191422}
@@ -66,10 +76,13 @@
   :root[data-theme="dark"] .primary{background:#6540a5;color:#fff;border-color:#9b75da}
   :root[data-theme="dark"] .primary:hover{background:#7550b4}
   [data-theme="dark"] .calendar-grid .new-tasks{background:#214638;color:#b6f4d5}
-  .hourly-plan{display:grid;gap:8px;margin-bottom:18px}
-  .hourly-plan details{min-width:0;border:1px solid var(--line);border-radius:10px}
-  .hourly-plan summary{cursor:pointer;padding:8px 10px;font-variant-numeric:tabular-nums;color:var(--muted)}
-  .hourly-plan .plan-preview:not([hidden]){display:block;margin:4px 0 0;color:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+  .hourly-plan{display:grid;margin-bottom:18px}
+  .hourly-plan details{min-width:0;border-bottom:1px solid var(--line)}
+  .hourly-plan details:has(.plan-preview:not([hidden])){background:var(--soft);border-radius:8px}
+  .hourly-plan summary{cursor:pointer;padding:6px 10px;min-height:36px;line-height:24px;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .hourly-plan summary:active{background:var(--soft)}
+  @media(pointer:coarse){.hourly-plan summary{padding-block:10px;min-height:44px}}
+  .hourly-plan .plan-preview{margin-left:12px;color:CanvasText;white-space:pre-wrap;overflow-wrap:anywhere}
   .hourly-plan details[open] .plan-preview{display:none}
   .hourly-plan textarea{display:block;width:calc(100% - 20px);margin:0 10px 10px;min-height:72px;field-sizing:content}
 
@@ -96,15 +109,16 @@
 </head>
 <body>
 <header><div class="bar">
-  <div class="brand"><span class="logo" aria-hidden="true">▤</span> Gün Defteri</div>
-  <div class="tools"><button id="theme-toggle" type="button" aria-pressed="false">Karanlık mod</button><button id="history-open" type="button">Yapılanlar geçmişi</button><button id="export" type="button">Yedek indir</button><button id="import" type="button">Yedek aç</button><button id="sync-open" type="button" aria-haspopup="dialog">Eşitleme: kapalı</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+  <div class="brand"><span class="logo" aria-hidden="true">▤</span><span>Gün Defteri<span class="status" id="status" role="status">Bu cihazda saklanır.</span></span></div>
+  <div class="tools"><button id="sync-open" type="button" aria-haspopup="dialog">Eşitleme: kapalı</button><button type="button" popovertarget="menu">Menü</button></div>
+  <div id="menu" popover><button id="theme-toggle" type="button">Karanlık mod</button><button id="history-open" type="button">Yapılanlar geçmişi</button><button id="export" type="button">Yedek indir</button><button id="import" type="button">Yedek aç</button><input id="file" type="file" accept=".json,application/json" hidden></div>
 </div></header>
 <main>
   <div class="hero">
     <div><p class="eyebrow" id="day-label"></p><h1 id="heading"></h1></div>
     <div class="date-nav">
       <button id="previous" type="button" aria-label="Önceki gün">‹</button>
-      <button id="date" type="button" aria-haspopup="dialog"></button>
+      <button id="date" type="button" aria-haspopup="dialog">Takvim</button>
       <button id="next" type="button" aria-label="Sonraki gün">›</button>
       <button id="today" type="button">Bugün</button>
     </div>
@@ -122,7 +136,6 @@
       <textarea id="note" placeholder="Saati belli olmayan planlar ve notlar…"></textarea>
       <div class="hours-head"><span>Saatler</span><button id="hours-toggle" type="button" aria-controls="hourly-plan" aria-pressed="false">Tüm saatleri göster</button></div>
       <div class="hourly-plan" id="hourly-plan"></div>
-      <p class="status" id="status" role="status">Notlar bu tarayıcıda saklanır.</p>
     </section>
   </div>
 </main>
@@ -159,13 +172,15 @@
   const themeKey = 'gun-defteri-theme';
   function applyTheme(dark) {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    themeButton.setAttribute('aria-pressed', String(dark));
+    themeButton.textContent = dark ? 'Aydınlık mod' : 'Karanlık mod';
     document.querySelector('meta[name="theme-color"]').content = dark ? '#171320' : '#f7f5fb';
   }
+  const systemDark = Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches);
   try {
-    applyTheme(localStorage.getItem(themeKey) === 'dark');
+    const stored = localStorage.getItem(themeKey);
+    applyTheme(stored ? stored === 'dark' : systemDark);
   } catch {
-    applyTheme(false);
+    applyTheme(systemDark);
   }
   themeButton.onclick = () => {
     const dark = document.documentElement.dataset.theme !== 'dark';
@@ -341,8 +356,36 @@
     return true;
   }
 
+  // Masaüstü ve Android uygulamasında tarayıcı kaydına ek olarak diske yedek yazılır.
+  const invoke = window.__TAURI_INTERNALS__?.invoke;
+  let restored = Promise.resolve(true); // false: yedek okunamadı, üzerine yazılmaz
+  let disk = Promise.resolve();
+
+  function backup() {
+    if (!invoke) return;
+    disk = disk.then(async () => { if (await restored) await invoke('write_backup', {data: serialize()}); })
+      .catch(() => status('Disk yedeği yazılamadı.'));
+  }
+
+  async function restore() {
+    try {
+      const raw = await invoke('read_backup');
+      if (raw && freshStore) {
+        adopt(mergeData(emptyData(), snapshot(), parseStored(raw)));
+        persist();
+        refresh();
+        status('Notlar disk yedeğinden geri yüklendi.');
+      }
+      return true;
+    } catch {
+      status('Disk yedeği okunamadı; dosyanın üzerine yazılmadı.');
+      return false;
+    }
+  }
+
   function save() {
     persist();
+    if (readJson(syncKey)) syncState('bekliyor');
     scheduleSync();
   }
 
@@ -351,6 +394,7 @@
     try {
       const merged = absorbStored();
       const raw = serialize();
+      backup();
       localStorage.setItem(storageKey, raw);
       lastStored = raw;
       dirty = false;
@@ -488,7 +532,6 @@
     flushNote();
     selected = key;
     const date = toDate(key);
-    dateInput.textContent = key.split('-').reverse().join('.');
     dateInput.setAttribute('aria-label', 'Tarih seç, ' + formatter.format(date));
     byId('previous').disabled = key === minDate;
     byId('next').disabled = key === maxDate;
@@ -714,6 +757,7 @@
     }));
     byId('history-dialog').showModal();
   };
+  byId('menu').onclick = event => { if (event.target.closest('button')) byId('menu').hidePopover(); };
   byId('history-close').onclick = () => byId('history-dialog').close();
 
   // ---- Eşitleme ----
@@ -792,15 +836,17 @@
     syncing = true;
     syncAgain = false;
     try {
+      await restored;
       flushNote();
       let done = false;
       for (let attempt = 0; attempt < 5 && !done; attempt++) done = await syncOnce(config);
       if (!done) throw Error('busy');
       const time = new Date().toLocaleTimeString('tr-TR', {hour: '2-digit', minute: '2-digit'});
-      syncState('✓ ' + time, 'Eşitlendi · ' + time);
+      if (syncAgain) syncState('bekliyor');
+      else syncState('✓ ' + time, 'Eşitlendi · ' + time);
     } catch (error) {
       if (error.message === 'auth') syncState('şifre yanlış', 'Şifre yanlış. Sunucudaki şifreyle aynı olmalı.');
-      else syncState('bekliyor', 'Sunucuya ulaşılamadı. Değişikliklerin bu cihazda; bağlantı gelince gönderilecek.');
+      else syncState('gönderilemedi', 'Sunucuya ulaşılamadı. Değişikliklerin bu cihazda; bağlantı gelince gönderilecek.');
     } finally {
       syncing = false;
       if (syncAgain) scheduleSync();
@@ -849,6 +895,10 @@
   if (window.__TAURI_INTERNALS__ && /Android/i.test(navigator.userAgent)) byId('export').hidden = true;
 
   showDay(selected);
+  if (invoke) {
+    restored = restore();
+    backup();
+  }
   if (readJson(syncKey)) {
     syncState('bağlanıyor');
     sync();

@@ -6,24 +6,28 @@ import vm from 'node:vm';
 
 const code = readFileSync(new URL('../index.html', import.meta.url), 'utf8').split('<script>')[1].split('</script>')[0];
 
-async function start() {
+async function start({seed = ['A', 'B', 'C'], invoke} = {}) {
   const element = () => ({children: [], dataset: {}, classList: {toggle() {}}, listeners: {}, value: '',
     setAttribute() {}, append(...c) { this.children.push(...c); }, replaceChildren(...c) { this.children = c; },
     addEventListener(name, fn) { this.listeners[name] = fn; }, focus() {}, setSelectionRange() {}});
   const ids = {}, store = {};
   let server = {rev: 0, data: null};
+  const net = {online: true, data: () => server.data};
   const context = vm.createContext({Intl, AbortSignal, navigator: {userAgent: ''},
     setTimeout: () => 0, clearTimeout() {}, setInterval() {}, addEventListener() {},
     document: {getElementById: id => ids[id] ??= element(), createElement: element, querySelector: element,
       querySelectorAll: () => [], documentElement: element(), addEventListener() {}},
     localStorage: {getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; }},
+    __TAURI_INTERNALS__: invoke && {invoke},
     fetch: async (url, options) => {
+      if (!net.online) throw Error('offline');
       if (options.method === 'PUT') server = {rev: server.rev + 1, data: JSON.parse(options.body).data};
       return {ok: true, status: 200, json: async () => structuredClone(server)};
     }});
   context.window = context;
   vm.runInContext(code, context);
-  for (const text of ['A', 'B', 'C']) {
+  await vm.runInContext('restored', context);
+  for (const text of seed) {
     ids.task.value = text;
     ids['task-form'].onsubmit({preventDefault() {}});
   }
@@ -35,7 +39,7 @@ async function start() {
     const [label, remove] = ids.tasks.children[index].children;
     return {check: label.children[0], remove};
   };
-  return {context, stored, row};
+  return {context, stored, row, net, ids};
 }
 
 test('eşitlemeden sonra işaretleme kaydedilir', async () => {
@@ -51,4 +55,38 @@ test('eşitlemeden sonra doğru görev silinir', async () => {
   await context.sync();
   row(0).remove.listeners.click();
   assert.equal(stored(), 'B,C');
+});
+
+test('tarayıcı kaydı boşsa disk yedeğinden döner ve yedek silinmez', async () => {
+  let file = JSON.stringify({version: 2, history: [],
+    days: {'2026-01-01': {note: '', tasks: [{id: 'z', text: 'Z', done: false}]}}});
+  const {stored, net} = await start({seed: [], invoke: async (command, args) => {
+    if (command === 'read_backup') return file;
+    file = args.data;
+  }});
+  assert.equal(stored(), 'Z');
+  assert.match(file, /"Z"/);
+  assert.match(JSON.stringify(net.data()), /"Z"/);
+});
+
+test('yedek okunamazsa dosyanın üzerine yazılmaz', async () => {
+  let writes = 0;
+  await start({invoke: async command => {
+    if (command === 'read_backup') throw Error('io');
+    writes++;
+  }});
+  assert.equal(writes, 0);
+});
+
+test('bağlantı yokken yazılan, bağlantı gelince sunucuya gider', async () => {
+  const {context, net, ids} = await start();
+  net.online = false;
+  ids.task.value = 'D';
+  ids['task-form'].onsubmit({preventDefault() {}});
+  await context.sync();
+  assert.equal(ids['sync-open'].textContent, 'Eşitleme: gönderilemedi');
+  assert.doesNotMatch(JSON.stringify(net.data()), /"D"/);
+  net.online = true;
+  await context.sync();
+  assert.match(JSON.stringify(net.data()), /"D"/);
 });
