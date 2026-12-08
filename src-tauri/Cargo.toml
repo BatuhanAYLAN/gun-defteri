@@ -1,0 +1,18 @@
+[package]
+name = "gun-defteri"
+version = "1.0.0"
+edition = "2021"
+
+[lib]
+name = "gun_defteri_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+strip = true
+lto = true

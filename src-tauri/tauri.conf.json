@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Gün Defteri",
+  "mainBinaryName": "gun-defteri",
+  "version": "1.0.0",
+  "identifier": "com.batuhanaylan.gundefteri",
+  "build": {
+    "frontendDist": "../dist",
+    "beforeBuildCommand": "node scripts/copy-web.mjs",
+    "beforeDevCommand": "node scripts/copy-web.mjs"
+  },
+  "app": {
+    "windows": [{ "title": "Gün Defteri", "width": 1100, "height": 780, "minWidth": 360, "minHeight": 500 }],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+  }
+}

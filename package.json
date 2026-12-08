@@ -1,0 +1,8 @@
+{
+  "name": "gun-defteri",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": { "tauri": "tauri" },
+  "devDependencies": { "@tauri-apps/cli": "^2" }
+}
