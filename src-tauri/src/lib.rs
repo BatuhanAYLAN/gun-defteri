@@ -30,6 +30,12 @@ fn write_backup(app: AppHandle, data: String) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+/// Menüde gösterilen uygulama sürümü.
+#[tauri::command]
+fn app_version(app: AppHandle) -> String {
+    app.package_info().version.to_string()
+}
+
 /// Telefondaki hatırlatma alarmları için dakika listesi (örn. "[30,15]"); yedek.json'un yanına yazılır.
 #[tauri::command]
 fn set_reminders(app: AppHandle, leads: String) -> Result<(), String> {
@@ -142,7 +148,7 @@ pub fn run() {
     #[cfg(desktop)]
     let builder = with_tray(builder);
     builder
-        .invoke_handler(tauri::generate_handler![read_backup, write_backup, set_reminders, take_widget_actions, check_update, install_update])
+        .invoke_handler(tauri::generate_handler![read_backup, write_backup, app_version, set_reminders, take_widget_actions, check_update, install_update])
         .run(tauri::generate_context!())
         .expect("Gün Defteri başlatılamadı");
 }

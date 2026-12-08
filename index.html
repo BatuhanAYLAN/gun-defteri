@@ -1293,7 +1293,7 @@
 
   showDay(selected);
   if (invoke) {
-    invoke('plugin:app|version').then(version => {
+    invoke('app_version').catch(() => invoke('plugin:app|version')).then(version => {
       byId('version').textContent = 'Sürüm ' + version;
       byId('version').hidden = false;
     }).catch(() => {});
