@@ -3,6 +3,6 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "scripts": { "tauri": "tauri" },
+  "scripts": { "tauri": "tauri", "test": "node --test test/*.test.mjs" },
   "devDependencies": { "@tauri-apps/cli": "^2" }
 }

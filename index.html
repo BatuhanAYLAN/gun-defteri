@@ -429,6 +429,8 @@
     byId('empty').hidden = tasks.length > 0;
     byId('tasks').replaceChildren(...tasks.map(item => {
       const {task, key} = item;
+      // Eşitleme görev nesnelerini yeniler; olay anında güncel olan kimlikle bulunur.
+      const find = () => days[key]?.tasks.find(entry => entry.id === task.id);
       const row = document.createElement('li');
       const label = document.createElement('label');
       const check = document.createElement('input');
@@ -437,6 +439,8 @@
       check.disabled = Boolean(item.doneLater);
       check.dataset.id = task.id;
       check.addEventListener('change', () => {
+        const task = find();
+        if (!task) return renderTasks();
         history = history.filter(entry => entry.id !== task.id);
         task.done = check.checked;
         if (task.done) {
@@ -461,6 +465,8 @@
       remove.textContent = '×';
       remove.setAttribute('aria-label', 'Görevi sil: ' + task.text);
       remove.addEventListener('click', () => {
+        const task = find();
+        if (!task) return renderTasks();
         const day = days[key];
         const index = day.tasks.indexOf(task);
         day.tasks.splice(index, 1);
