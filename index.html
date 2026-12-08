@@ -29,7 +29,7 @@
   .tools button{font-size:.82rem}
   @media(max-width:420px){.logo{display:none}.tools button{padding-inline:10px}}
   main{padding:24px 0}
-  .hero{background:#ebe1fa;border:1px solid #e4d7f4;border-radius:24px;padding:clamp(14px,2.5vw,22px);margin-bottom:20px;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+  .hero{background:var(--hero,#ebe1fa);border:1px solid var(--hero-line,#e4d7f4);border-radius:24px;padding:clamp(14px,2.5vw,22px);margin-bottom:20px;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
   h1,h2,p{margin:0}
   h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.1;letter-spacing:-.02em;margin-top:2px}
   .eyebrow{color:var(--accent);font-size:.88rem;font-weight:700}
@@ -44,7 +44,7 @@
   input[type=text],textarea{width:100%;min-width:0;border:1px solid var(--line);border-radius:12px;padding:11px;background:#fbfaff}
   textarea{min-height:225px;resize:vertical;line-height:1.55}
   .primary{background:var(--accent);color:white;border-color:var(--accent);font-weight:700}
-  .primary:hover{background:#482787}
+  .primary:hover{background:var(--primary-hover,#482787)}
   ul{list-style:none;margin:12px 0 0;padding:0}
   li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
   li:last-child{border-bottom:0}
@@ -67,14 +67,14 @@
   .calendar-grid [aria-current="date"]{border:2px solid var(--accent)}
   @media(max-width:700px){main{padding-top:20px}.grid{grid-template-columns:1fr}.hero{align-items:start}.date-nav{gap:4px}}
   :root[data-theme="dark"]{color-scheme:dark;color:#f4eefb;background:var(--bg,#09070d);--accent:#cbb2ff;--muted:#c3b9d0;--line:#494054;--soft:#37294b}
-  [data-theme="dark"] :is(header,button,input[type=date],section.card,dialog){background:#14111c}
-  [data-theme="dark"] #menu{background:#14111c}
+  [data-theme="dark"] :is(header,button,input[type=date],section.card,dialog){background:var(--surface,#14111c)}
+  [data-theme="dark"] #menu{background:var(--surface,#14111c)}
   [data-theme="dark"] :is(button:hover,.pill){background:var(--soft)}
-  [data-theme="dark"] .hero{background:#1c1429;border-color:var(--line)}
+  [data-theme="dark"] .hero{background:var(--hero,#1c1429);border-color:var(--line)}
   [data-theme="dark"] :is(input[type=text],textarea){background:#0d0a13}
-  [data-theme="dark"] .logo{background:#cbb2ff;color:#241638}
-  :root[data-theme="dark"] .primary{background:#6540a5;color:#fff;border-color:#9b75da}
-  :root[data-theme="dark"] .primary:hover{background:#7550b4}
+  [data-theme="dark"] .logo{background:var(--accent);color:#241638}
+  :root[data-theme="dark"] .primary{background:var(--primary,#6540a5);color:#fff;border-color:var(--primary-line,#9b75da)}
+  :root[data-theme="dark"] .primary:hover{background:var(--primary-hover,#7550b4)}
   [data-theme="dark"] .calendar-grid .new-tasks{background:#214638;color:#b6f4d5}
   .hourly-plan{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;margin-bottom:18px}
   .entries{display:grid;gap:4px;align-content:start}
@@ -104,8 +104,8 @@
 
   .general-note{display:block;margin-bottom:8px}
   #note{min-height:100px}
-  #calendar{--task-bg:#dcefe6;--plan-bg:#eaddfa;--calendar-ink:#302044}
-  [data-theme="dark"] #calendar{--task-bg:#214638;--plan-bg:#4c3468;--calendar-ink:#f4eefb}
+  #calendar{--task-bg:#dcefe6;--plan-bg:var(--plan,#eaddfa);--calendar-ink:#302044}
+  [data-theme="dark"] #calendar{--task-bg:#214638;--plan-bg:var(--plan,#4c3468);--calendar-ink:#f4eefb}
   #calendar .has-plan{background:var(--plan-bg);color:var(--calendar-ink);font-weight:700}
   #calendar .new-tasks.has-plan{background:linear-gradient(to right,var(--task-bg) 50%,var(--plan-bg) 50%)}
   .undo{position:fixed;z-index:1;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(420px,calc(100% - 24px));background:Canvas;box-shadow:0 12px 32px #241d3533;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:12px;font-size:.88rem}
@@ -124,6 +124,7 @@
   .theme-row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:0 14px}
   .theme-row[hidden]{display:none}
   .theme-row :is(select,input){font:inherit;color:inherit;min-height:36px;border:1px solid var(--line);border-radius:10px;background:transparent}
+  .theme-row input[type=text]{width:7.5em;padding:0 8px;text-align:center}
   .theme-row option{background:Canvas;color:CanvasText}
   /* Aperture: siyah zemin, solda mavi, sağda turuncu hüzme */
   :root.aperture[data-theme="dark"]{background:#000;--accent:#6cc4ff;--muted:#b8bcc6;--line:#2a2d36;--soft:#10202f}
@@ -141,7 +142,7 @@
 <header><div class="bar">
   <div class="brand"><span class="logo" aria-hidden="true">▤</span><span>Gün Defteri<span class="status" id="status" role="status">Bu cihazda saklanır.</span></span></div>
   <div class="tools"><button id="sync-open" type="button" aria-haspopup="dialog">Eşitleme: kapalı</button><button type="button" popovertarget="menu">Menü</button></div>
-  <div id="menu" popover><label class="theme-row">Tema<select id="theme-select"><option value="light">Aydınlık</option><option value="dark">Karanlık</option><option value="aperture">Aperture</option></select></label><label class="theme-row">Saat seçimi<select id="picker-select"><option value="buttons">Düğmeler</option><option value="wheel">Çark</option></select></label><label class="theme-row" id="color-row">Arka plan<input id="theme-color" type="color" value="#5936ad"></label><button id="history-open" type="button">Yapılanlar geçmişi</button><button id="export" type="button">Yedek indir</button><button id="import" type="button">Yedek aç</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+  <div id="menu" popover><label class="theme-row">Tema<select id="theme-select"><option value="light">Aydınlık</option><option value="dark">Karanlık</option><option value="aperture">Aperture</option></select></label><label class="theme-row">Saat seçimi<select id="picker-select"><option value="buttons">Düğmeler</option><option value="wheel">Çark</option></select></label><label class="theme-row" id="color-row">Arka plan<input id="theme-color" type="color" value="#5936ad"></label><label class="theme-row" title="Saatlik plandan kaç dakika önce bildirim gelsin? Boş bırakırsan kapanır.">Hatırlatma (dk önce)<input id="remind-input" type="text" inputmode="numeric" placeholder="kapalı" autocomplete="off"></label><button id="history-open" type="button">Yapılanlar geçmişi</button><button id="export" type="button">Yedek indir</button><button id="import" type="button">Yedek aç</button><input id="file" type="file" accept=".json,application/json" hidden></div>
 </div></header>
 <main>
   <div class="hero">
@@ -216,8 +217,21 @@
     root.dataset.theme = dark ? 'dark' : 'light';
     root.classList.toggle('aperture', theme === 'aperture');
     // Seçilen renk siyah veya beyazla karıştırılır; yazı her seçimde okunur kalır.
-    if (color && theme !== 'aperture') root.style?.setProperty('--bg', 'color-mix(in srgb,' + color + (dark ? ' 22%,#000)' : ' 12%,#fff)'));
-    else root.style?.removeProperty('--bg');
+    // Arka planla birlikte vurgu rengi, başlık kutusu, düğmeler ve kartlar da aynı renge döner.
+    const mix = (share, base) => 'color-mix(in srgb,' + color + ' ' + share + '%,' + base + ')';
+    const tones = !color || theme === 'aperture' ? {} : dark ? {
+      '--bg': mix(22, '#000'), '--accent': mix(45, '#fff'), '--soft': mix(35, '#1a1622'),
+      '--surface': mix(8, '#111015'), '--hero': mix(18, '#111015'), '--plan': mix(50, '#1a1622'),
+      '--primary': mix(90, '#000'), '--primary-hover': color, '--primary-line': mix(55, '#fff')
+    } : {
+      '--bg': mix(12, '#fff'), '--accent': mix(65, '#000'), '--soft': mix(14, '#fff'),
+      '--hero': mix(18, '#fff'), '--hero-line': mix(24, '#fff'), '--plan': mix(22, '#fff'),
+      '--primary-hover': mix(50, '#000')
+    };
+    for (const name of ['--bg', '--accent', '--soft', '--surface', '--hero', '--hero-line', '--plan', '--primary', '--primary-hover', '--primary-line']) {
+      if (tones[name]) root.style?.setProperty(name, tones[name]);
+      else root.style?.removeProperty(name);
+    }
     byId('theme-select').value = theme;
     byId('color-row').hidden = theme === 'aperture';
     if (color) byId('theme-color').value = color;
@@ -449,6 +463,7 @@
       lastStored = raw;
       dirty = false;
       status('Bu cihaza kaydedildi.');
+      remindersChanged();
       if (merged) refresh();
       return true;
     } catch {
@@ -1088,6 +1103,113 @@
 
   // Android uygulamasında dosya indirme çalışmadığı için düğme gizlenir.
   if (window.__TAURI_INTERNALS__ && /Android/i.test(navigator.userAgent)) byId('export').hidden = true;
+
+  // Saatlik planlar için hatırlatma bildirimi. Kaç dakika önce geleceği menüden ayarlanır.
+  // Android'de bildirimler sisteme önceden kurulur (uygulama kapalıyken de gelir);
+  // bilgisayarda uygulama tepside açık kaldığı sürece zamanı gelince gönderilir.
+  const remindKey = 'gun-defteri-remind';
+  const remindIdsKey = 'gun-defteri-remind-ids';
+  const scheduleAhead = Boolean(invoke) && /Android/i.test(navigator.userAgent);
+  const parseLeads = text => [...new Set(String(text).split(/[^0-9]+/).filter(Boolean).map(Number))]
+    .filter(minutes => minutes > 0 && minutes <= 1440).sort((a, b) => b - a);
+  let leads = parseLeads(stored(remindKey) ?? '30, 15');
+  const remindInput = byId('remind-input');
+  remindInput.value = leads.join(', ');
+  remindInput.onchange = async () => {
+    leads = parseLeads(remindInput.value);
+    remindInput.value = leads.join(', ');
+    remember(remindKey, leads.join(', '));
+    if (leads.length && !await notifyAllowed(true)) status('Bildirim izni verilmedi; hatırlatmalar gelmeyecek.');
+    else status(leads.length ? 'Hatırlatma: ' + leads.join(' ve ') + ' dk önce.' : 'Hatırlatmalar kapatıldı.');
+    planReminders();
+  };
+
+  async function notifyAllowed(ask) {
+    try {
+      if (invoke) {
+        if (await invoke('plugin:notification|is_permission_granted')) return true;
+        return ask && await invoke('plugin:notification|request_permission') === 'granted';
+      }
+      if (!window.Notification) return false;
+      if (ask && Notification.permission === 'default') await Notification.requestPermission();
+      return Notification.permission === 'granted';
+    } catch {
+      return false;
+    }
+  }
+
+  const reminderId = text => {
+    let hash = 7;
+    for (const char of text) hash = (Math.imul(hash, 31) + char.codePointAt(0)) | 0;
+    return Math.abs(hash) % 2000000000 + 1;
+  };
+
+  // from < bildirim zamanı <= to aralığına düşen hatırlatmalar
+  function reminders(from, to) {
+    const list = [];
+    const first = new Date(from);
+    first.setHours(0, 0, 0, 0);
+    for (const day = first; day.getTime() <= to + 1440 * 60000; day.setDate(day.getDate() + 1)) {
+      const key = dateKey(day);
+      for (const [time, text] of Object.entries(days[key]?.hours ?? {})) {
+        const plan = text.split('\n').map(line => line.trim()).filter(Boolean);
+        if (!plan.length) continue;
+        const start = new Date(key + 'T' + time + ':00').getTime();
+        for (const lead of leads) {
+          const at = start - lead * 60000;
+          if (at > from && at <= to) {
+            list.push({id: reminderId(key + time + lead), at, title: time + ' · ' + lead + ' dk sonra', body: plan.join('\n')});
+          }
+        }
+      }
+    }
+    return list;
+  }
+
+  function showReminder({id, title, body}) {
+    if (invoke) return invoke('plugin:notification|notify', {options: {id, title, body}}).catch(() => {});
+    if (window.Notification?.permission === 'granted') new Notification(title, {body, tag: String(id)});
+  }
+
+  var remindTimer; // var: kayıt, bu bölüm çalışmadan önce de çağırabilir
+  function remindersChanged() {
+    clearTimeout(remindTimer);
+    remindTimer = setTimeout(planReminders, 1500);
+  }
+
+  // Android: eski kurulumlar silinir, önümüzdeki 7 günün hatırlatmaları yeniden kurulur.
+  let planning = Promise.resolve();
+  function planReminders() {
+    if (!scheduleAhead) return;
+    planning = planning.then(async () => {
+      let old = [];
+      try { old = JSON.parse(stored(remindIdsKey)) ?? []; } catch { /* boş say */ }
+      if (old.length) await invoke('plugin:notification|cancel', {notifications: old}).catch(() => {});
+      const now = Date.now();
+      const list = leads.length && await notifyAllowed(true) ? reminders(now, now + 7 * 1440 * 60000) : [];
+      const done = [];
+      for (const {at, ...options} of list) {
+        try {
+          await invoke('plugin:notification|notify', {options: {...options, schedule: {at: {date: new Date(at).toISOString(), repeating: false, allowWhileIdle: true}}}});
+          done.push(options.id);
+        } catch { /* kurulamayan atlanır */ }
+      }
+      remember(remindIdsKey, JSON.stringify(done));
+    });
+  }
+
+  // Bilgisayar ve tarayıcı: her 20 saniyede zamanı gelen hatırlatma gönderilir.
+  // Uyku sonrası birikenlerden yalnızca son 5 dakikadakiler gösterilir.
+  let remindedUntil = Date.now();
+  if (!scheduleAhead) {
+    if (invoke) notifyAllowed(true);
+    setInterval(() => {
+      const now = Date.now();
+      if (leads.length) reminders(Math.max(remindedUntil, now - 5 * 60000), now).forEach(showReminder);
+      remindedUntil = now;
+    }, 20000);
+  }
+  planReminders();
 
   showDay(selected);
   if (invoke) {
