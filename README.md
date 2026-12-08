@@ -7,9 +7,11 @@ Görev listesi, saatlik günlük plan ve takvim. Veriler cihazda durur (uygulama
 - **Tarayıcıda:** `index.html` dosyasını aç. Kurulum gerekmez.
 - **Windows, Linux, Android:** GitHub'da *Actions → Yayınla → Run workflow* çalıştır, çıkan dosyaları indir.
 
+Windows ve Linux uygulamasında pencereyi kapatmak uygulamayı sistem tepsisine alır. Tamamen kapatmak için tepsi simgesinden *Çıkış*.
+
 ## Geliştirme
 
-Gerekenler: Node 24, Rust (stable). Linux'ta ayrıca `webkit2gtk-4.1` ve `librsvg`.
+Gerekenler: Node 24, Rust (stable). Linux'ta ayrıca `webkit2gtk-4.1`, `librsvg` ve `libayatana-appindicator`.
 
 ```sh
 npm install

@@ -30,9 +30,62 @@ fn write_backup(app: AppHandle, data: String) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+#[cfg(desktop)]
+fn show(app: &AppHandle) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+    }
+}
+
+/// Pencere kapatılınca uygulama sistem tepsisinde kalır; çıkış tepsi menüsünden yapılır.
+#[cfg(desktop)]
+fn with_tray(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+    use tauri::menu::{Menu, MenuItem};
+    use tauri::tray::{MouseButton, TrayIconBuilder, TrayIconEvent};
+
+    builder
+        // Gizliyken yeniden başlatılırsa ikinci kopya açılmaz, var olan pencere gelir.
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| show(app)))
+        .setup(|app| {
+            let open = MenuItem::with_id(app, "open", "Aç", true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "Çıkış", true, None::<&str>)?;
+            let mut tray = TrayIconBuilder::new()
+                .tooltip("Gün Defteri")
+                .menu(&Menu::with_items(app, &[&open, &quit])?)
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, event| match event.id.as_ref() {
+                    "open" => show(app),
+                    "quit" => app.exit(0),
+                    _ => {}
+                })
+                // Linux tepsisi tıklama bildirmez; orada menü kullanılır.
+                .on_tray_icon_event(|tray, event| {
+                    if let TrayIconEvent::Click { button: MouseButton::Left, .. } = event {
+                        show(tray.app_handle());
+                    }
+                });
+            if let Some(icon) = app.default_window_icon() {
+                tray = tray.icon(icon.clone());
+            }
+            tray.build(app)?;
+            Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let _ = window.hide();
+            }
+        })
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(desktop)]
+    let builder = with_tray(builder);
+    builder
         .invoke_handler(tauri::generate_handler![read_backup, write_backup])
         .run(tauri::generate_context!())
         .expect("Gün Defteri başlatılamadı");

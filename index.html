@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f7f5fb">
 <title>Gün Defteri</title>
 <style>
-  :root{font:16px system-ui,sans-serif;color:#241d35;background:#f7f5fb;color-scheme:light;--accent:#5936ad;--muted:#625a70;--line:#e6e0ef;--soft:#f1ebfc}
+  :root{font:16px system-ui,sans-serif;color:#241d35;background:var(--bg,#f7f5fb);color-scheme:light;--accent:#5936ad;--muted:#625a70;--line:#e6e0ef;--soft:#f1ebfc}
   *{box-sizing:border-box}
   body{margin:0}
   button,input,textarea{font:inherit;color:inherit}
@@ -15,12 +15,12 @@
   button{transition:transform .1s ease-out}
   button:active:not(:disabled){transform:scale(.96)}
   @media(prefers-reduced-motion:reduce){button{transition:none}button:active:not(:disabled){transform:none;filter:brightness(.92)}}
-  #menu{position:fixed;inset:auto;top:calc(env(safe-area-inset-top) + 62px);right:max(16px,calc((100% - 1060px)/2));margin:0;padding:6px;border:1px solid var(--line);border-radius:16px;background:white;color:inherit;box-shadow:0 12px 32px #241d3533}
+  #menu{position:fixed;inset:auto;top:calc(env(safe-area-inset-top) + 62px);right:max(16px,calc((100% - 1800px)/2));margin:0;padding:6px;border:1px solid var(--line);border-radius:16px;background:white;color:inherit;box-shadow:0 12px 32px #241d3533}
   #menu:popover-open{display:grid;gap:2px;min-width:220px}
   #menu button{border:0;text-align:left}
   :focus-visible{outline:3px solid #9569e5;outline-offset:3px}
   header{background:white;border-bottom:1px solid var(--line)}
-  .bar,main{width:min(1060px,calc(100% - 32px));margin:auto}
+  .bar,main{width:min(1800px,calc(100% - 32px));margin:auto}
   .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:70px;flex-wrap:wrap;padding:10px 0}
   .brand{display:flex;align-items:center;gap:10px;font-weight:750}
   .logo{display:grid;place-items:center;background:var(--accent);color:white;border-radius:11px;width:36px;height:36px}
@@ -35,7 +35,7 @@
   .eyebrow{color:var(--accent);font-size:.88rem;font-weight:700}
   .date-nav button{min-width:44px;padding-inline:10px}
   input[type=date]{min-height:44px;max-width:100%;padding:7px;border:1px solid var(--line);border-radius:12px;background:white}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+  .grid{display:grid;grid-template-columns:2fr 3fr;gap:20px;align-items:start}
   section.card{background:white;padding:clamp(16px,3vw,26px);border:1px solid var(--line);border-radius:20px;min-width:0}
   .card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
   h2{font-size:1.24rem;letter-spacing:-.025em}
@@ -66,25 +66,41 @@
   .calendar-grid .new-tasks{background:#dcefe6;color:#14563c;font-weight:700}
   .calendar-grid [aria-current="date"]{border:2px solid var(--accent)}
   @media(max-width:700px){main{padding-top:20px}.grid{grid-template-columns:1fr}.hero{align-items:start}.date-nav{gap:4px}}
-  :root[data-theme="dark"]{color-scheme:dark;color:#f4eefb;background:#171320;--accent:#cbb2ff;--muted:#c3b9d0;--line:#494054;--soft:#37294b}
-  [data-theme="dark"] :is(header,button,input[type=date],section.card,dialog){background:#231c30}
-  [data-theme="dark"] #menu{background:#231c30}
+  :root[data-theme="dark"]{color-scheme:dark;color:#f4eefb;background:var(--bg,#09070d);--accent:#cbb2ff;--muted:#c3b9d0;--line:#494054;--soft:#37294b}
+  [data-theme="dark"] :is(header,button,input[type=date],section.card,dialog){background:#14111c}
+  [data-theme="dark"] #menu{background:#14111c}
   [data-theme="dark"] :is(button:hover,.pill){background:var(--soft)}
-  [data-theme="dark"] .hero{background:#302241;border-color:var(--line)}
-  [data-theme="dark"] :is(input[type=text],textarea){background:#191422}
+  [data-theme="dark"] .hero{background:#1c1429;border-color:var(--line)}
+  [data-theme="dark"] :is(input[type=text],textarea){background:#0d0a13}
   [data-theme="dark"] .logo{background:#cbb2ff;color:#241638}
   :root[data-theme="dark"] .primary{background:#6540a5;color:#fff;border-color:#9b75da}
   :root[data-theme="dark"] .primary:hover{background:#7550b4}
   [data-theme="dark"] .calendar-grid .new-tasks{background:#214638;color:#b6f4d5}
-  .hourly-plan{display:grid;margin-bottom:18px}
-  .hourly-plan details{min-width:0;border-bottom:1px solid var(--line)}
-  .hourly-plan details:has(.plan-preview:not([hidden])){background:var(--soft);border-radius:8px}
-  .hourly-plan summary{cursor:pointer;padding:6px 10px;min-height:36px;line-height:24px;font-variant-numeric:tabular-nums;color:var(--muted)}
-  .hourly-plan summary:active{background:var(--soft)}
-  @media(pointer:coarse){.hourly-plan summary{padding-block:10px;min-height:44px}}
-  .hourly-plan .plan-preview{margin-left:12px;color:CanvasText;white-space:pre-wrap;overflow-wrap:anywhere}
-  .hourly-plan details[open] .plan-preview{display:none}
-  .hourly-plan textarea{display:block;width:calc(100% - 20px);margin:0 10px 10px;min-height:72px;field-sizing:content}
+  .hourly-plan{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;margin-bottom:18px}
+  .entries{display:grid;gap:4px;align-content:start}
+  .hour-list{display:grid;gap:4px;grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}
+  .hour-list button{min-height:36px;padding:4px 12px;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .hour-list button.filled{background:var(--soft);color:var(--accent);font-weight:700}
+  .hour-list button[aria-pressed="true"]{border:2px solid var(--accent)}
+  @media(pointer:coarse){.hour-list button{min-height:44px}}
+  .wheel{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+  .wheel[hidden],.hour-list[hidden]{display:none}
+  .wheel-column{height:132px;width:84px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:44px 0;mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent);border-block:1px solid var(--line)}
+  .wheel .wheel-column button{display:block;width:100%;height:44px;border:0;background:transparent;scroll-snap-align:center;font-size:1.6rem;font-variant-numeric:tabular-nums;padding:0}
+  .wheel b{font-size:1.6rem}
+  .entries{border:1px solid var(--line);border-radius:14px;padding:8px}
+  .entry{padding:4px 4px 10px;border-bottom:1px solid var(--line)}
+  .entry[hidden]{display:none}
+  .entry strong{display:block;font-size:1.5rem;color:var(--accent);font-variant-numeric:tabular-nums}
+  .entry ul{margin:0}
+  .entry li{border:0;gap:2px;margin-top:4px}
+  .entry li input[type=text]{width:100%;height:auto;flex:1;min-height:40px;padding:8px 10px;border-color:transparent;background:transparent;text-overflow:ellipsis}
+  .entry li input[type=text]:focus{border-color:var(--line)}
+  .entry form[hidden]{display:none}
+  .entry form{margin-top:4px;gap:4px}
+  .entry form input{min-height:40px;padding:8px 10px}
+  .entry form button{min-height:40px;min-width:40px;padding:0}
+  .entries:not(:has(.entry:not([hidden])))::before{content:'Plan eklemek için soldan bir saat seç.';color:var(--muted);font-size:.88rem}
 
   .general-note{display:block;margin-bottom:8px}
   #note{min-height:100px}
@@ -92,26 +108,40 @@
   [data-theme="dark"] #calendar{--task-bg:#214638;--plan-bg:#4c3468;--calendar-ink:#f4eefb}
   #calendar .has-plan{background:var(--plan-bg);color:var(--calendar-ink);font-weight:700}
   #calendar .new-tasks.has-plan{background:linear-gradient(to right,var(--task-bg) 50%,var(--plan-bg) 50%)}
-  .undo{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:12px;font-size:.88rem}
+  .undo{position:fixed;z-index:1;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom) + 12px);width:min(420px,calc(100% - 24px));background:Canvas;box-shadow:0 12px 32px #241d3533;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:12px;font-size:.88rem}
   .undo[hidden]{display:none}
   .undo span{min-width:0;overflow-wrap:anywhere}
   .undo button{flex:none}
-  #hours-toggle{font-size:.82rem}
   .hours-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 10px}
   .done-later{display:block;color:var(--muted);font-size:.8rem}
   header{padding-top:env(safe-area-inset-top)}
   body{padding-bottom:env(safe-area-inset-bottom)}
   #sync-form{display:grid;gap:10px}
   #sync-form input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:11px;background:#fbfaff}
-  [data-theme="dark"] #sync-form input{background:#191422}
+  [data-theme="dark"] #sync-form input{background:#0d0a13}
   .sync-actions{display:flex;gap:8px;flex-wrap:wrap}
+  [data-theme="dark"] .remove{background:transparent}
+  .theme-row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:0 14px}
+  .theme-row[hidden]{display:none}
+  .theme-row :is(select,input){font:inherit;color:inherit;min-height:36px;border:1px solid var(--line);border-radius:10px;background:transparent}
+  .theme-row option{background:Canvas;color:CanvasText}
+  /* Aperture: siyah zemin, solda mavi, sağda turuncu hüzme */
+  :root.aperture[data-theme="dark"]{background:#000;--accent:#6cc4ff;--muted:#b8bcc6;--line:#2a2d36;--soft:#10202f}
+  .aperture body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+    radial-gradient(ellipse 45% 85% at 0% 45%,#0a84ffaa,#0a84ff33 45%,transparent 72%),
+    radial-gradient(ellipse 45% 85% at 100% 55%,#ff8a00aa,#ff8a0033 45%,transparent 72%)}
+  .aperture[data-theme="dark"] :is(header,section.card,.hero){background:#07080bcc}
+  .aperture[data-theme="dark"] section.card:first-child{border-color:#0a84ff88}
+  .aperture[data-theme="dark"] section.card:last-child{border-color:#ff8a0088}
+  :root.aperture[data-theme="dark"] .primary{background:#b85c00;border-color:#ff9a2e}
+  .aperture[data-theme="dark"] .logo{background:linear-gradient(90deg,#0a84ff 50%,#ff8a00 50%);color:#000}
 </style>
 </head>
 <body>
 <header><div class="bar">
   <div class="brand"><span class="logo" aria-hidden="true">▤</span><span>Gün Defteri<span class="status" id="status" role="status">Bu cihazda saklanır.</span></span></div>
   <div class="tools"><button id="sync-open" type="button" aria-haspopup="dialog">Eşitleme: kapalı</button><button type="button" popovertarget="menu">Menü</button></div>
-  <div id="menu" popover><button id="theme-toggle" type="button">Karanlık mod</button><button id="history-open" type="button">Yapılanlar geçmişi</button><button id="export" type="button">Yedek indir</button><button id="import" type="button">Yedek aç</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+  <div id="menu" popover><label class="theme-row">Tema<select id="theme-select"><option value="light">Aydınlık</option><option value="dark">Karanlık</option><option value="aperture">Aperture</option></select></label><label class="theme-row">Saat seçimi<select id="picker-select"><option value="buttons">Düğmeler</option><option value="wheel">Çark</option></select></label><label class="theme-row" id="color-row">Arka plan<input id="theme-color" type="color" value="#5936ad"></label><button id="history-open" type="button">Yapılanlar geçmişi</button><button id="export" type="button">Yedek indir</button><button id="import" type="button">Yedek aç</button><input id="file" type="file" accept=".json,application/json" hidden></div>
 </div></header>
 <main>
   <div class="hero">
@@ -134,12 +164,13 @@
       <div class="card-head"><h2 id="plan-title">Günlük plan</h2></div>
       <label class="general-note" for="note">Genel not</label>
       <textarea id="note" placeholder="Saati belli olmayan planlar ve notlar…"></textarea>
-      <div class="hours-head"><span>Saatler</span><button id="hours-toggle" type="button" aria-controls="hourly-plan" aria-pressed="false">Tüm saatleri göster</button></div>
+      <div class="hours-head"><span>Saatler</span></div>
       <div class="hourly-plan" id="hourly-plan"></div>
     </section>
   </div>
 </main>
 <dialog id="calendar" aria-labelledby="calendar-month">
+  <form method="dialog"><button class="remove" aria-label="Takvimi kapat">×</button></form>
   <div class="card-head">
     <button id="month-prev" type="button" aria-label="Önceki ay">‹</button>
     <h2 id="calendar-month"></h2>
@@ -148,7 +179,6 @@
   <div class="calendar-grid" aria-hidden="true"><span>Pt</span><span>Sa</span><span>Ça</span><span>Pe</span><span>Cu</span><span>Ct</span><span>Pa</span></div>
   <div class="calendar-grid" id="calendar-days"></div>
   <p class="empty">Yeşil: yeni görev · Mor: günlük plan</p>
-  <form method="dialog"><button>Kapat</button></form>
 </dialog>
 <dialog id="history-dialog" aria-labelledby="history-title">
   <div class="card-head"><h2 id="history-title">Yapılanlar geçmişi</h2><button id="history-close" type="button">Kapat</button></div>
@@ -168,28 +198,41 @@
 </dialog>
 <script>
   const byId = id => document.getElementById(id);
-  const themeButton = byId('theme-toggle');
   const themeKey = 'gun-defteri-theme';
-  function applyTheme(dark) {
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    themeButton.textContent = dark ? 'Aydınlık mod' : 'Karanlık mod';
-    document.querySelector('meta[name="theme-color"]').content = dark ? '#171320' : '#f7f5fb';
+  const colorKey = 'gun-defteri-color';
+  const stored = key => {
+    try { return localStorage.getItem(key); }
+    catch { return null; }
+  };
+  const remember = (key, value) => {
+    try { localStorage.setItem(key, value); }
+    catch { /* Kayıt yapılamasa da açık sayfanın görünümü değişir. */ }
+  };
+  let theme = stored(themeKey) ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  let color = stored(colorKey);
+  function applyTheme() {
+    const root = document.documentElement;
+    const dark = theme !== 'light';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    root.classList.toggle('aperture', theme === 'aperture');
+    // Seçilen renk siyah veya beyazla karıştırılır; yazı her seçimde okunur kalır.
+    if (color && theme !== 'aperture') root.style?.setProperty('--bg', 'color-mix(in srgb,' + color + (dark ? ' 22%,#000)' : ' 12%,#fff)'));
+    else root.style?.removeProperty('--bg');
+    byId('theme-select').value = theme;
+    byId('color-row').hidden = theme === 'aperture';
+    if (color) byId('theme-color').value = color;
+    document.querySelector('meta[name="theme-color"]').content = theme === 'aperture' ? '#000000' : dark ? '#09070d' : '#f7f5fb';
   }
-  const systemDark = Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches);
-  try {
-    const stored = localStorage.getItem(themeKey);
-    applyTheme(stored ? stored === 'dark' : systemDark);
-  } catch {
-    applyTheme(systemDark);
-  }
-  themeButton.onclick = () => {
-    const dark = document.documentElement.dataset.theme !== 'dark';
-    applyTheme(dark);
-    try {
-      localStorage.setItem(themeKey, dark ? 'dark' : 'light');
-    } catch {
-      // The current page can still switch themes when storage is unavailable.
-    }
+  applyTheme();
+  byId('theme-select').onchange = event => {
+    theme = event.target.value;
+    remember(themeKey, theme);
+    applyTheme();
+  };
+  byId('theme-color').oninput = event => {
+    color = event.target.value;
+    remember(colorKey, color);
+    applyTheme();
   };
   const storageKey = 'gun-defteri-v1';
   const dateInput = byId('date');
@@ -215,7 +258,7 @@
       if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || key < minDate || dateKey(toDate(key)) !== key ||
           !day || typeof day.note !== 'string' || !Array.isArray(day.tasks) ||
           (day.hours !== undefined && (!day.hours || typeof day.hours !== 'object' || Array.isArray(day.hours) ||
-            !Object.entries(day.hours).every(([hour, text]) => /^(?:[01][0-9]|2[0-3]):00$/.test(hour) && typeof text === 'string'))) ||
+            !Object.entries(day.hours).every(([hour, text]) => /^(?:[01][0-9]|2[0-3]):(?:00|15|30|45)$/.test(hour) && typeof text === 'string'))) ||
           !day.tasks.every(task => task && typeof task.text === 'string' && typeof task.done === 'boolean' &&
             (task.id === undefined || typeof task.id === 'string') &&
             (task.completedOn === undefined || typeof task.completedOn === 'string'))) throw Error();
@@ -274,6 +317,13 @@
     return theirs + '\n\n' + mine;
   }
 
+  // Saat planında her satır ayrı bir maddedir; iki tarafın ekleme ve silmeleri satır satır birleşir.
+  function mergeLines(base, mine, theirs) {
+    const [b, m, t] = [base, mine, theirs].map(text => text.split('\n').filter(line => line.trim()));
+    return [...t.filter(line => m.includes(line) || !b.includes(line)),
+      ...m.filter(line => !t.includes(line) && !b.includes(line))].join('\n');
+  }
+
   function mergeItem(base, mine, theirs) {
     if (same(mine, theirs) || same(theirs, base)) return mine;
     if (same(mine, base)) return theirs;
@@ -302,7 +352,7 @@
       const [db, dm, dt] = [b, m, t].map(data => data.days[date] ?? empty);
       const hours = {};
       for (const hour of new Set([...Object.keys(dt.hours ?? {}), ...Object.keys(dm.hours ?? {})])) {
-        hours[hour] = mergeText(db.hours?.[hour] ?? '', dm.hours?.[hour] ?? '', dt.hours?.[hour] ?? '');
+        hours[hour] = mergeLines(db.hours?.[hour] ?? '', dm.hours?.[hour] ?? '', dt.hours?.[hour] ?? '');
       }
       result.days[date] = {note: mergeText(db.note, dm.note, dt.note), tasks: mergeById(db.tasks, dm.tasks, dt.tasks), hours};
     }
@@ -437,7 +487,7 @@
     const last = deleted.at(-1);
     byId('undo').hidden = !last;
     if (!last) return;
-    byId('undo-text').textContent = 'Görev silindi: ' + last.task.text;
+    byId('undo-text').textContent = last.task ? 'Görev silindi: ' + last.task.text : last.time + ' planı silindi: ' + last.line;
     undoTimer = setTimeout(() => {
       deleted.length = 0;
       showUndo();
@@ -448,9 +498,16 @@
     const last = deleted.pop();
     if (!last) return;
     const day = days[last.key] ??= {note:'', tasks:[]};
-    if (!day.tasks.some(task => task.id === last.task.id)) day.tasks.splice(last.index, 0, last.task);
+    if (last.task) {
+      if (!day.tasks.some(task => task.id === last.task.id)) day.tasks.splice(last.index, 0, last.task);
+    } else {
+      day.hours ??= {};
+      const lines = day.hours[last.time]?.split('\n') ?? [];
+      lines.splice(last.index, 0, last.line);
+      day.hours[last.time] = lines.join('\n');
+    }
     save();
-    renderTasks();
+    refresh();
     showUndo();
   };
 
@@ -531,13 +588,13 @@
     if (!key || key < minDate || key > maxDate || dateKey(toDate(key)) !== key) return;
     flushNote();
     selected = key;
+    openHour = null;
     const date = toDate(key);
     dateInput.setAttribute('aria-label', 'Tarih seç, ' + formatter.format(date));
     byId('previous').disabled = key === minDate;
     byId('next').disabled = key === maxDate;
     byId('heading').textContent = formatter.format(date);
     byId('day-label').textContent = weekday.format(date);
-    for (const {slot} of hourInputs.values()) slot.open = false;
     refresh();
   }
 
@@ -552,32 +609,23 @@
   function refresh() {
     const day = currentDay();
     setValue(noteInput, day.note);
-    for (const [hour, {input, preview}] of hourInputs) {
-      const text = day.hours?.[hour] ?? '';
-      setValue(input, text);
-      preview.textContent = text;
-      preview.hidden = !text.trim();
-    }
+    for (const [hour, row] of hourInputs) renderHour(row, day.hours?.[hour] ?? '');
     filterHours();
     renderTasks();
   }
 
-  let allHours = false;
+  let openHour = null;
 
-  // 07:00–22:00 dışındaki saatler yalnızca doluysa veya istenirse görünür.
   function filterHours() {
-    for (const [time, {slot, input}] of hourInputs) {
-      const hour = Number(time.slice(0, 2));
-      slot.hidden = !allHours && (hour < 7 || hour > 22) && !input.value.trim() && input !== document.activeElement;
+    for (const [time, {button, entry, form, text}] of hourInputs) {
+      entry.hidden = !text && time !== openHour;
+      form.hidden = time !== openHour;
+      if (!button) continue;
+      const hour = time.slice(0, 3);
+      button.classList.toggle('filled', ['00', '15', '30', '45'].some(minute => hourInputs.get(hour + minute)?.text));
+      button.setAttribute('aria-pressed', String(openHour?.startsWith(hour) ?? false));
     }
   }
-
-  byId('hours-toggle').onclick = event => {
-    allHours = !allHours;
-    event.currentTarget.setAttribute('aria-pressed', String(allHours));
-    event.currentTarget.textContent = allHours ? 'Yalnızca 07–22' : 'Tüm saatleri göster';
-    filterHours();
-  };
 
   function moveDay(offset) {
     const date = toDate(selected);
@@ -646,31 +694,155 @@
   };
   noteInput.onblur = flushNote;
   const hourInputs = new Map();
-  for (let hour = 0; hour < 24; hour++) {
-    const time = String(hour).padStart(2, '0') + ':00';
-    const slot = document.createElement('details');
-    const caption = document.createElement('summary');
-    caption.textContent = time;
-    const preview = document.createElement('span');
-    preview.className = 'plan-preview';
-    const input = document.createElement('textarea');
-    input.rows = 3;
-    input.setAttribute('aria-label', time + ' planı');
-    input.oninput = () => {
-      const day = currentDay();
-      day.hours ??= {};
-      if (input.value) day.hours[time] = input.value;
-      else delete day.hours[time];
-      preview.textContent = input.value;
-      preview.hidden = !input.value.trim();
-      queuePlanSave(day);
-    };
-    input.onblur = flushNote;
-    slot.append(caption, input);
-    byId('hourly-plan').append(slot);
-    caption.append(preview);
-    hourInputs.set(time, {slot, input, preview});
+  const hourList = document.createElement('div');
+  hourList.className = 'hour-list';
+  const entries = document.createElement('div');
+  entries.className = 'entries';
+  byId('hourly-plan').append(hourList);
+
+  function setHour(time, row, lines) {
+    const day = currentDay();
+    day.hours ??= {};
+    row.text = lines.filter(line => line.trim()).join('\n');
+    if (row.text) day.hours[time] = row.text;
+    else delete day.hours[time];
+    filterHours();
+    queuePlanSave(day);
   }
+
+  // Metin değişmediyse yeniden çizilmez; yazarken odak kaybolmaz.
+  function renderHour(row, text) {
+    if (row.text === text) return;
+    row.text = text;
+    const inputs = [];
+    const read = () => inputs.map(input => input.value);
+    row.list.replaceChildren(...text.split('\n').filter(line => line.trim()).map(line => {
+      const item = document.createElement('li');
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = line;
+      input.setAttribute('aria-label', row.time + ' planı');
+      input.oninput = () => setHour(row.time, row, read());
+      input.onblur = flushNote;
+      input.onfocus = () => {
+        openHour = row.time;
+        filterHours();
+      };
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'remove';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', 'Planı sil: ' + line);
+      remove.onclick = () => {
+        deleted.push({key: selected, time: row.time, line: input.value, index: inputs.indexOf(input)});
+        showUndo();
+        input.value = '';
+        setHour(row.time, row, read());
+        flushNote();
+        row.text = null;
+        renderHour(row, currentDay().hours?.[row.time] ?? '');
+        filterHours();
+      };
+      inputs.push(input);
+      item.append(input, remove);
+      return item;
+    }));
+  }
+
+  for (let quarter = 0; quarter < 96; quarter++) {
+    // Gün listesi 01'den başlar, 00 ile biter.
+    const time = String((Math.floor(quarter / 4) + 1) % 24).padStart(2, '0') + ':' + String(quarter % 4 * 15).padStart(2, '0');
+    // Düğme görünümünde yalnızca saat başları var; çeyrekler çarktan seçilir.
+    const button = quarter % 4 ? null : document.createElement('button');
+    const entry = document.createElement('div');
+    entry.className = 'entry';
+    entry.hidden = true;
+    const title = document.createElement('strong');
+    title.textContent = time;
+    const list = document.createElement('ul');
+    const form = document.createElement('form');
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = 'Ekle…';
+    input.setAttribute('aria-label', time + ' için yeni plan');
+    const submit = document.createElement('button');
+    submit.textContent = '+';
+    submit.setAttribute('aria-label', time + ' planına ekle');
+    const row = {time, button, entry, form, list, text: ''};
+    const add = () => {
+      const value = input.value.trim();
+      if (!value) return;
+      input.value = '';
+      const text = currentDay().hours?.[time];
+      setHour(time, row, [...(text ? text.split('\n') : []), value]);
+      flushNote();
+      row.text = null;
+      renderHour(row, currentDay().hours?.[time] ?? '');
+    };
+    input.onchange = add;
+    form.onsubmit = event => {
+      event.preventDefault();
+      add();
+    };
+    row.open = () => {
+      openHour = time;
+      filterHours();
+      input.focus();
+    };
+    if (button) {
+      button.type = 'button';
+      button.textContent = time;
+      button.onclick = row.open;
+      hourList.append(button);
+    }
+    form.append(input, submit);
+    entry.append(title, list, form);
+    entries.append(entry);
+    hourInputs.set(time, row);
+  }
+  // Samsung alarm seçicisi gibi iki kaydırmalı sütun. shortcut: başa sarmaz, istenirse liste tekrarlanır.
+  const wheel = document.createElement('div');
+  wheel.className = 'wheel';
+  const column = (label, values) => {
+    const element = document.createElement('div');
+    element.className = 'wheel-column';
+    element.setAttribute('aria-label', label);
+    element.append(...values.map((value, index) => {
+      const option = document.createElement('button');
+      option.type = 'button';
+      option.textContent = value;
+      option.onclick = () => { element.scrollTop = index * 44; };
+      option.onfocus = option.onclick;
+      return option;
+    }));
+    const value = () => values[Math.max(0, Math.min(values.length - 1, Math.round((element.scrollTop || 0) / 44)))];
+    return {element, value};
+  };
+  const hourWheel = column('Saat', Array.from({length: 24}, (_, index) => String((index + 1) % 24).padStart(2, '0')));
+  const minuteWheel = column('Dakika', ['00', '15', '30', '45']);
+  const colon = document.createElement('b');
+  colon.textContent = ':';
+  const choose = document.createElement('button');
+  choose.type = 'button';
+  choose.className = 'primary';
+  choose.textContent = 'Seç';
+  choose.onclick = () => hourInputs.get(hourWheel.value() + ':' + minuteWheel.value()).open();
+  wheel.append(hourWheel.element, colon, minuteWheel.element, choose);
+  byId('hourly-plan').append(wheel, entries);
+
+  const pickerKey = 'gun-defteri-picker';
+  function applyPicker(mode) {
+    byId('picker-select').value = mode;
+    hourList.hidden = mode === 'wheel';
+    wheel.hidden = mode !== 'wheel';
+    if (!wheel.hidden) hourWheel.element.scrollTop = (new Date().getHours() + 23) % 24 * 44;
+  }
+  applyPicker(stored(pickerKey) ?? 'buttons');
+  byId('picker-select').onchange = event => {
+    remember(pickerKey, event.target.value);
+    applyPicker(event.target.value);
+  };
+
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) flushNote();
   });
@@ -744,11 +916,7 @@
         for (const [hour, plan] of Object.entries(day.hours ?? {})) {
           if (!plan) continue;
           existing.hours ??= {};
-          const current = existing.hours[hour];
-          if (!current) existing.hours[hour] = plan;
-          else if (!('\n\n' + current + '\n\n').includes('\n\n' + plan + '\n\n')) {
-            existing.hours[hour] = current + '\n\n' + plan;
-          }
+          existing.hours[hour] = mergeLines('', plan, existing.hours[hour] ?? '');
         }
         const unmatched = new Set(existing.tasks);
         for (const task of day.tasks) {

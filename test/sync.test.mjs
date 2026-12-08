@@ -90,3 +90,10 @@ test('bağlantı yokken yazılan, bağlantı gelince sunucuya gider', async () =
   await context.sync();
   assert.match(JSON.stringify(net.data()), /"D"/);
 });
+
+test('çeyrek saatli planlar geçerli sayılır, diğer dakikalar sayılmaz', async () => {
+  const {context} = await start();
+  const day = time => ({'2026-01-01': {note: '', tasks: [], hours: {[time]: 'x'}}});
+  context.validate(day('09:45'));
+  assert.throws(() => context.validate(day('09:10')));
+});

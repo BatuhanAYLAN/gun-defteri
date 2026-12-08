@@ -61,3 +61,8 @@ test('geçmiş kayıtları birleşir', () => {
   const result = merge(data(), data([], '', undefined, [entry('a')]), data([], '', undefined, [entry('b')]));
   assert.deepEqual(result.history.map(item => item.id).sort(), ['a', 'b']);
 });
+
+test('aynı saate iki cihazdan eklenen maddeler çiftlenmeden birleşir', () => {
+  const at = text => data([], '', {'09:00': text});
+  assert.equal(day(merge(at('a\nb'), at('a\nb\nc'), at('a\nd'))).hours['09:00'], 'a\nd\nc');
+});
