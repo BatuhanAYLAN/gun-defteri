@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f7f5fb">
 <title>Gün Defteri</title>
 <style>
-  :root{font:16px system-ui,sans-serif;color:#241d35;background:var(--bg,#f7f5fb);color-scheme:light;--accent:#5936ad;--muted:#625a70;--line:#000;--soft:#f1ebfc}
+  :root{font:16px system-ui,sans-serif;color:var(--ink,#241d35);background:var(--bg,#f7f5fb);color-scheme:light;--accent:#5936ad;--muted:#625a70;--line:#000;--soft:#f1ebfc}
   *{box-sizing:border-box}
   body{margin:0}
   button,input,textarea{font:inherit;color:inherit}
@@ -66,7 +66,7 @@
   .calendar-grid .new-tasks{background:#dcefe6;color:#14563c;font-weight:700}
   .calendar-grid [aria-current="date"]{border:2px solid var(--accent)}
   @media(max-width:700px){main{padding-top:20px}.grid{grid-template-columns:1fr}.hero{align-items:start}.date-nav{gap:4px}}
-  :root[data-theme="dark"]{color-scheme:dark;color:#f4eefb;background:var(--bg,#09070d);--accent:#cbb2ff;--muted:#c3b9d0;--line:#fff;--soft:#37294b}
+  :root[data-theme="dark"]{color-scheme:dark;color:var(--ink,#fff);background:var(--bg,#09070d);--accent:#cbb2ff;--muted:#c3b9d0;--line:#fff;--soft:#37294b}
   [data-theme="dark"] :is(header,button,input[type=date],section.card,dialog){background:var(--surface,#14111c)}
   [data-theme="dark"] #menu{background:var(--surface,#14111c)}
   [data-theme="dark"] :is(button:hover,.pill){background:var(--soft)}
@@ -145,7 +145,7 @@
 <header><div class="bar">
   <div class="brand"><span class="logo" aria-hidden="true">▤</span><span>Gün Defteri<span class="status" id="status" role="status">Bu cihazda saklanır.</span></span></div>
   <div class="tools"><button id="update" class="primary" type="button" hidden>Güncelleme geldi · Yükle</button><button id="sync-open" type="button" aria-haspopup="dialog">Eşitleme: kapalı</button><button type="button" popovertarget="menu">Menü</button></div>
-  <div id="menu" popover><label class="theme-row">Tema<select id="theme-select"><option value="light">Aydınlık</option><option value="dark">Karanlık</option><option value="aperture">Aperture</option></select></label><label class="theme-row">Saat seçimi<select id="picker-select"><option value="buttons">Düğmeler</option><option value="wheel">Çark</option></select></label><label class="theme-row" id="color-row">Arka plan<input id="theme-color" type="color" value="#5936ad"></label><label class="theme-row" id="front-row" title="Tarih kutusu, kartlar, düğmeler ve vurgu yazılarının rengi">Ön plan<input id="front-color" type="color" value="#5936ad"></label><div class="theme-row" title="Saatlik plandan kaç dakika önce bildirim gelsin? Kutuyu boş bırakırsan o hatırlatma kapanır.">Hatırlatma (dk önce)<span class="remind-boxes"><input class="remind" type="number" min="1" max="1440" placeholder="–" aria-label="1. hatırlatma, dakika"><input class="remind" type="number" min="1" max="1440" placeholder="–" aria-label="2. hatırlatma, dakika"></span></div><button id="history-open" type="button">Yapılanlar geçmişi</button><button id="export" type="button">Yedek indir</button><button id="import" type="button">Yedek aç</button><input id="file" type="file" accept=".json,application/json" hidden><button id="version" type="button">Sürüm 1.0.8</button></div>
+  <div id="menu" popover><label class="theme-row">Tema<select id="theme-select"><option value="light">Aydınlık</option><option value="dark">Karanlık</option><option value="aperture">Aperture</option></select></label><label class="theme-row">Saat seçimi<select id="picker-select"><option value="buttons">Düğmeler</option><option value="wheel">Çark</option></select></label><label class="theme-row" id="color-row">Arka plan<input id="theme-color" type="color" value="#5936ad"></label><label class="theme-row" id="front-row" title="Tarih kutusu, kartlar, düğmeler ve vurgu yazılarının rengi">Ön plan<input id="front-color" type="color" value="#5936ad"></label><label class="theme-row" id="ink-row" title="Yazıların rengi">Yazı<input id="ink-color" type="color" value="#ffffff"></label><label class="theme-row" id="line-row" title="Kart, düğme ve satır çizgilerinin rengi">Çizgi<input id="line-color" type="color" value="#ffffff"></label><div class="theme-row" title="Saatlik plandan kaç dakika önce bildirim gelsin? Kutuyu boş bırakırsan o hatırlatma kapanır.">Hatırlatma (dk önce)<span class="remind-boxes"><input class="remind" type="number" min="1" max="1440" placeholder="–" aria-label="1. hatırlatma, dakika"><input class="remind" type="number" min="1" max="1440" placeholder="–" aria-label="2. hatırlatma, dakika"></span></div><button id="history-open" type="button">Yapılanlar geçmişi</button><button id="export" type="button">Yedek indir</button><button id="import" type="button">Yedek aç</button><input id="file" type="file" accept=".json,application/json" hidden><button id="version" type="button">Sürüm 1.0.8</button></div>
 </div></header>
 <main>
   <div class="hero">
@@ -206,6 +206,8 @@
   const themeKey = 'gun-defteri-theme';
   const colorKey = 'gun-defteri-color';
   const frontKey = 'gun-defteri-front';
+  const inkKey = 'gun-defteri-ink';
+  const lineKey = 'gun-defteri-line';
   const stored = key => {
     try { return localStorage.getItem(key); }
     catch { return null; }
@@ -217,6 +219,8 @@
   let theme = stored(themeKey) ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   let color = stored(colorKey);
   let front = stored(frontKey);
+  let ink = stored(inkKey);
+  let line = stored(lineKey);
   function applyTheme() {
     const root = document.documentElement;
     const dark = theme !== 'light';
@@ -244,12 +248,17 @@
       '--hero': mix(front, 18, '#fff'), '--hero-line': mix(front, 24, '#fff'), '--plan': mix(front, 22, '#fff'),
       '--primary-hover': mix(front, 50, '#000')
     });
-    for (const name of ['--bg', '--primary-ink', '--accent', '--soft', '--surface', '--hero', '--hero-line', '--plan', '--primary', '--primary-hover', '--primary-line']) {
+    if (custom && ink) Object.assign(tones, {'--ink': ink, '--muted': mix(ink, 75, dark ? '#000' : '#fff')});
+    if (custom && line) tones['--line'] = line;
+    for (const name of ['--ink', '--muted', '--line', '--bg', '--primary-ink', '--accent', '--soft', '--surface', '--hero', '--hero-line', '--plan', '--primary', '--primary-hover', '--primary-line']) {
       if (tones[name]) root.style?.setProperty(name, tones[name]);
       else root.style?.removeProperty(name);
     }
     byId('theme-select').value = theme;
-    byId('color-row').hidden = byId('front-row').hidden = theme === 'aperture';
+    for (const row of ['color-row', 'front-row', 'ink-row', 'line-row']) byId(row).hidden = theme === 'aperture';
+    // Seçilmemişse kutu temanın varsayılan rengini gösterir.
+    byId('ink-color').value = ink || (dark ? '#ffffff' : '#241d35');
+    byId('line-color').value = line || (dark ? '#ffffff' : '#000000');
     if (color) byId('theme-color').value = color;
     if (front) byId('front-color').value = front;
     document.querySelector('meta[name="theme-color"]').content = theme === 'aperture' ? '#000000' : dark ? '#09070d' : '#f7f5fb';
@@ -270,6 +279,8 @@
     remember(frontKey, front);
     applyTheme();
   };
+  byId('ink-color').oninput = event => { ink = event.target.value; remember(inkKey, ink); applyTheme(); };
+  byId('line-color').oninput = event => { line = event.target.value; remember(lineKey, line); applyTheme(); };
   const storageKey = 'gun-defteri-v1';
   const dateInput = byId('date');
   const minDate = '0001-01-01';
