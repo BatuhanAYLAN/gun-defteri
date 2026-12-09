@@ -57,20 +57,37 @@ object GunAndroid {
 
     data class Task(val date: String, val id: String, val text: String, val done: Boolean)
 
+    /**
+     * Bugün görünen görevler, uygulamadaki listeyle aynı kurala göre:
+     * bugünün görevleri ile önceki günlerden kalıp bugünden önce tamamlanmamış görevler.
+     */
     fun tasks(context: Context): List<Task> {
-        val date = todayKey()
-        val list = days(context).optJSONObject(date)?.optJSONArray("tasks") ?: return emptyList()
+        val today = todayKey()
+        val days = days(context)
         val overrides = HashMap<String, Boolean>()
         val actions = pending(context)
         for (i in 0 until actions.length()) {
             val a = actions.optJSONObject(i) ?: continue
-            if (a.optString("date") == date) overrides[a.optString("id")] = a.optBoolean("done")
+            overrides[a.optString("date") + "/" + a.optString("id")] = a.optBoolean("done")
         }
         val result = ArrayList<Task>()
-        for (i in 0 until list.length()) {
-            val t = list.optJSONObject(i) ?: continue
-            val id = t.optString("id")
-            result.add(Task(date, id, t.optString("text"), overrides[id] ?: t.optBoolean("done")))
+        for (key in days.keys().asSequence().sorted()) {
+            if (key > today) break
+            val list = days.optJSONObject(key)?.optJSONArray("tasks") ?: continue
+            for (i in 0 until list.length()) {
+                val t = list.optJSONObject(i) ?: continue
+                val id = t.optString("id")
+                val override = overrides["$key/$id"]
+                val completedOn = when {
+                    override == true -> today
+                    override == false -> null
+                    t.optBoolean("done") -> t.optString("completedOn").ifEmpty { key }
+                    else -> null
+                }
+                if (key == today || completedOn == null || completedOn >= today) {
+                    result.add(Task(key, id, t.optString("text"), completedOn == today))
+                }
+            }
         }
         // Yapılmamışlar üstte kalır.
         return result.sortedBy { it.done }
@@ -78,7 +95,7 @@ object GunAndroid {
 
     fun toggle(context: Context, date: String, id: String, done: Boolean) {
         val actions = pending(context)
-        actions.put(JSONObject().put("date", date).put("id", id).put("done", done))
+        actions.put(JSONObject().put("date", date).put("id", id).put("done", done).put("on", todayKey()))
         try { File(dir(context), "widget-islemler.json").writeText(actions.toString()) } catch (e: Exception) { }
     }
 
