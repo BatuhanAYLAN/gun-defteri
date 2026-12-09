@@ -45,6 +45,8 @@ private fun listViews(context: Context, id: Int, title: String, kind: String): R
     views.setOnClickPendingIntent(R.id.widget_title, GunAndroid.openApp(context, 3))
     val service = Intent(context, WidgetService::class.java)
         .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).putExtra("kind", kind)
+        // Her güncellemede farklı adres: Samsung başlatıcısı eski listeyi önbellekten göstermesin.
+        .putExtra("an", System.currentTimeMillis())
     service.data = Uri.parse(service.toUri(Intent.URI_INTENT_SCHEME))
     views.setRemoteAdapter(R.id.widget_list, service)
     views.setEmptyView(R.id.widget_list, R.id.widget_empty)
