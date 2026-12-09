@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f7f5fb">
 <title>Gün Defteri</title>
 <style>
-  :root{font:16px system-ui,sans-serif;color:#241d35;background:var(--bg,#f7f5fb);color-scheme:light;--accent:#5936ad;--muted:#625a70;--line:#e6e0ef;--soft:#f1ebfc}
+  :root{font:16px system-ui,sans-serif;color:#241d35;background:var(--bg,#f7f5fb);color-scheme:light;--accent:#5936ad;--muted:#625a70;--line:#000;--soft:#f1ebfc}
   *{box-sizing:border-box}
   body{margin:0}
   button,input,textarea{font:inherit;color:inherit}
@@ -29,7 +29,7 @@
   .tools button{font-size:.82rem}
   @media(max-width:420px){.logo{display:none}.tools button{padding-inline:10px}}
   main{padding:24px 0}
-  .hero{background:var(--hero,#ebe1fa);border:1px solid var(--hero-line,#e4d7f4);border-radius:24px;padding:clamp(14px,2.5vw,22px);margin-bottom:20px;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+  .hero{background:var(--hero,#ebe1fa);border:1px solid var(--line);border-radius:24px;padding:clamp(14px,2.5vw,22px);margin-bottom:20px;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
   h1,h2,p{margin:0}
   h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.1;letter-spacing:-.02em;margin-top:2px}
   .eyebrow{color:var(--accent);font-size:.88rem;font-weight:700}
@@ -66,14 +66,14 @@
   .calendar-grid .new-tasks{background:#dcefe6;color:#14563c;font-weight:700}
   .calendar-grid [aria-current="date"]{border:2px solid var(--accent)}
   @media(max-width:700px){main{padding-top:20px}.grid{grid-template-columns:1fr}.hero{align-items:start}.date-nav{gap:4px}}
-  :root[data-theme="dark"]{color-scheme:dark;color:#f4eefb;background:var(--bg,#09070d);--accent:#cbb2ff;--muted:#c3b9d0;--line:#494054;--soft:#37294b}
+  :root[data-theme="dark"]{color-scheme:dark;color:#f4eefb;background:var(--bg,#09070d);--accent:#cbb2ff;--muted:#c3b9d0;--line:#fff;--soft:#37294b}
   [data-theme="dark"] :is(header,button,input[type=date],section.card,dialog){background:var(--surface,#14111c)}
   [data-theme="dark"] #menu{background:var(--surface,#14111c)}
   [data-theme="dark"] :is(button:hover,.pill){background:var(--soft)}
   [data-theme="dark"] .hero{background:var(--hero,#1c1429);border-color:var(--line)}
   [data-theme="dark"] :is(input[type=text],textarea){background:#0d0a13}
   [data-theme="dark"] .logo{background:var(--accent);color:#241638}
-  :root[data-theme="dark"] .primary{background:var(--primary,#6540a5);color:var(--primary-ink,#fff);border-color:var(--primary-line,#9b75da)}
+  :root[data-theme="dark"] .primary{background:var(--primary,#6540a5);color:var(--primary-ink,#fff);border-color:var(--line)}
   :root[data-theme="dark"] .primary:hover{background:var(--primary-hover,#7550b4)}
   [data-theme="dark"] .calendar-grid .new-tasks{background:#214638;color:#b6f4d5}
   .hourly-plan{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;margin-bottom:18px}
@@ -159,7 +159,7 @@
   </div>
   <div class="grid">
     <section class="card" aria-labelledby="tasks-title">
-      <div class="card-head"><h2 id="tasks-title">Yapılacaklar</h2><span class="pill" id="count" aria-live="polite"></span></div>
+      <div class="card-head"><h2 id="tasks-title">Yapılacaklar</h2></div>
       <form id="task-form"><input id="task" type="text" aria-label="Yeni görev" placeholder="Yeni görev yaz…" maxlength="400" required><button class="primary">Ekle</button></form>
       <ul id="tasks"></ul><p class="empty" id="empty">Bu gün için henüz görev yok.</p>
       <div class="undo" id="undo" role="status" hidden><span id="undo-text"></span><button id="undo-button" type="button">Geri al</button></div>
@@ -560,10 +560,6 @@
         }
       }
     }
-    const updateCount = () => {
-      byId('count').textContent = tasks.filter(item => item.checked).length + '/' + tasks.length + ' tamamlandı';
-    };
-    updateCount();
     byId('empty').hidden = tasks.length > 0;
     byId('tasks').replaceChildren(...tasks.map(item => {
       const {task, key} = item;
