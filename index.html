@@ -88,6 +88,8 @@
   .wheel-column{height:132px;width:84px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;padding:44px 0;mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent);border-block:1px solid var(--line)}
   .wheel .wheel-column button{display:block;width:100%;height:44px;border:0;background:transparent;scroll-snap-align:center;font-size:1.6rem;font-variant-numeric:tabular-nums;padding:0}
   .wheel b{font-size:1.6rem}
+  .wheel-form{display:flex;gap:6px;flex:1;min-width:200px;max-width:420px}
+  .wheel-form input{flex:1;min-width:0}
   .entries{border:1px solid var(--line);border-radius:14px;padding:8px}
   .entry{padding:4px 4px 10px;border-bottom:1px solid var(--line)}
   .entry[hidden]{display:none}
@@ -813,8 +815,7 @@
     submit.textContent = '+';
     submit.setAttribute('aria-label', time + ' planına ekle');
     const row = {time, button, entry, form, list, text: ''};
-    const add = () => {
-      const value = input.value.trim();
+    const add = (value = input.value.trim()) => {
       if (!value) return;
       input.value = '';
       const text = currentDay().hours?.[time];
@@ -823,7 +824,8 @@
       row.text = null;
       renderHour(row, currentDay().hours?.[time] ?? '');
     };
-    input.onchange = add;
+    row.add = add;
+    input.onchange = () => add();
     form.onsubmit = event => {
       event.preventDefault();
       add();
@@ -875,12 +877,26 @@
   const minuteWheel = column('Dakika', ['00', '15', '30', '45']);
   const colon = document.createElement('b');
   colon.textContent = ':';
-  const choose = document.createElement('button');
-  choose.type = 'button';
-  choose.className = 'primary';
-  choose.textContent = 'Seç';
-  choose.onclick = () => hourInputs.get(hourWheel.value() + ':' + minuteWheel.value()).open();
-  wheel.append(hourWheel.element, colon, minuteWheel.element, choose);
+  // Yazı seçili saate eklenir; Enter veya Ekle ile gönderilir, ardından kutu boşalır.
+  const wheelForm = document.createElement('form');
+  wheelForm.className = 'wheel-form';
+  const wheelInput = document.createElement('input');
+  wheelInput.type = 'text';
+  wheelInput.placeholder = 'Plan yaz…';
+  wheelInput.setAttribute('aria-label', 'Seçili saate eklenecek plan');
+  const wheelAdd = document.createElement('button');
+  wheelAdd.className = 'primary';
+  wheelAdd.textContent = 'Ekle';
+  wheelForm.onsubmit = event => {
+    event.preventDefault();
+    const value = wheelInput.value.trim();
+    if (!value) return;
+    hourInputs.get(hourWheel.value() + ':' + minuteWheel.value()).add(value);
+    wheelInput.value = '';
+    wheelInput.focus();
+  };
+  wheelForm.append(wheelInput, wheelAdd);
+  wheel.append(hourWheel.element, colon, minuteWheel.element, wheelForm);
   byId('hourly-plan').append(wheel, entries);
 
   const pickerKey = 'gun-defteri-picker';
@@ -1198,12 +1214,16 @@
     const list = [];
     const first = new Date(from);
     first.setHours(0, 0, 0, 0);
+    first.setDate(first.getDate() - 1); // dünün 00:xx planı bu gece
     for (const day = first; day.getTime() <= to + 1440 * 60000; day.setDate(day.getDate() + 1)) {
       const key = dateKey(day);
       for (const [time, text] of Object.entries(days[key]?.hours ?? {})) {
         const plan = text.split('\n').map(line => line.trim()).filter(Boolean);
         if (!plan.length) continue;
-        const start = new Date(key + 'T' + time + ':00').getTime();
+        // 00:xx listede günün sonunda durur: o günün gecesi, yani ertesi takvim günü.
+        const startDate = new Date(key + 'T' + time + ':00');
+        if (time.startsWith('00')) startDate.setDate(startDate.getDate() + 1);
+        const start = startDate.getTime();
         for (const lead of leads) {
           const at = start - lead * 60000;
           if (at > from && at <= to) {
