@@ -99,6 +99,71 @@ object GunAndroid {
         try { File(dir(context), "widget-islemler.json").writeText(actions.toString()) } catch (e: Exception) { }
     }
 
+    /** Uygulamada seçili renkler (uygulama tema.json'a yazar); dosya yoksa varsayılan koyu tema. */
+    class Colors(val bg: Int, val ink: Int, val accent: Int, val muted: Int)
+
+    fun colors(context: Context): Colors {
+        val json = try { JSONObject(readJson(File(dir(context), "tema.json")) ?: "{}") } catch (e: Exception) { JSONObject() }
+        fun pick(key: String, fallback: String) =
+            try { android.graphics.Color.parseColor(json.optString(key)) } catch (e: Exception) { android.graphics.Color.parseColor(fallback) }
+        return Colors(pick("bg", "#14111C"), pick("ink", "#F4EEFB"), pick("accent", "#CBB2FF"), pick("muted", "#C3B9D0"))
+    }
+
+    private fun request(base: String, key: String, body: JSONObject?): JSONObject? = try {
+        val c = java.net.URL("$base/sync").openConnection() as java.net.HttpURLConnection
+        c.connectTimeout = 5000
+        c.readTimeout = 5000
+        c.requestMethod = if (body == null) "GET" else "PUT"
+        c.setRequestProperty("Authorization", "Bearer $key")
+        c.setRequestProperty("Content-Type", "application/json")
+        if (body != null) { c.doOutput = true; c.outputStream.use { it.write(body.toString().toByteArray()) } }
+        when (c.responseCode) {
+            409 -> JSONObject().put("conflict", true)
+            in 200..299 -> JSONObject(c.inputStream.bufferedReader().readText())
+            else -> null
+        }
+    } catch (e: Exception) { null }
+
+    /**
+     * Widget'ta yapılan işareti uygulamayı açmadan sunucuya da yazar (esitleme.json'daki adres ve şifreyle),
+     * böylece bilgisayar hemen görür. Ayar ya da bağlantı yoksa sessizce bırakılır: işaret
+     * widget-islemler.json'da durur, uygulama açılınca eşitlenir.
+     * shortcut: başarısız gönderim yeniden denenmez, uygulama açılışına bırakılır.
+     */
+    fun pushToggle(context: Context, date: String, id: String, done: Boolean): Boolean {
+        val config = try { JSONObject(readJson(File(dir(context), "esitleme.json")) ?: "{}") } catch (e: Exception) { return false }
+        val url = config.optString("url")
+        val key = config.optString("key")
+        if (url.isEmpty() || key.isEmpty() || id.isEmpty()) return false
+        val on = todayKey()
+        repeat(5) {
+            val remote = request(url, key, null) ?: return false
+            val data = remote.optJSONObject("data") ?: return false
+            val tasks = data.optJSONObject("days")?.optJSONObject(date)?.optJSONArray("tasks") ?: return false
+            var text: String? = null
+            for (i in 0 until tasks.length()) {
+                val task = tasks.optJSONObject(i) ?: continue
+                if (task.optString("id") != id) continue
+                text = task.optString("text")
+                task.put("done", done)
+                if (done) task.put("completedOn", on) else task.remove("completedOn")
+            }
+            if (text == null) return false
+            // Uygulamadaki applyWidgetActions ile aynı kural: geçmişten çıkarılır, yapıldıysa yeniden eklenir.
+            val history = JSONArray()
+            val old = data.optJSONArray("history") ?: JSONArray()
+            for (i in 0 until old.length()) {
+                val entry = old.optJSONObject(i)
+                if (entry != null && entry.optString("id") != id) history.put(entry)
+            }
+            if (done) history.put(JSONObject().put("id", id).put("text", text).put("date", on))
+            data.put("history", history)
+            val result = request(url, key, JSONObject().put("rev", remote.optLong("rev")).put("data", data)) ?: return false
+            if (!result.optBoolean("conflict")) return true
+        }
+        return false
+    }
+
     /** Günün planları: önce genel not, sonra saat sırasıyla saatlik planlar. */
     fun plans(context: Context): List<Pair<String, String>> {
         val day = days(context).optJSONObject(todayKey()) ?: return emptyList()
@@ -107,7 +172,8 @@ object GunAndroid {
         if (note.isNotEmpty()) result.add("Not" to note)
         val hours = day.optJSONObject("hours")
         if (hours != null) {
-            for (time in hours.keys().asSequence().sorted()) {
+            // Uygulamadaki gibi 01'den başlar, 00 ile biter.
+            for (time in hours.keys().asSequence().sortedBy { if (it.startsWith("00")) "24" + it.drop(2) else it }) {
                 val text = hours.optString(time).trim()
                 if (text.isNotEmpty()) result.add(time to text)
             }
@@ -159,7 +225,8 @@ object GunAndroid {
         val now = System.currentTimeMillis()
         val leads = leads(context)
         val all = days(context)
-        for (offset in 0..2) {
+        // -1: dünün 00:xx planı bu gece çalar (gece yarısı yenilemesinde kurulur).
+        for (offset in -1..2) {
             val date = todayKey(offset)
             val hours = all.optJSONObject(date)?.optJSONObject("hours") ?: continue
             for (time in hours.keys()) {
@@ -167,7 +234,8 @@ object GunAndroid {
                 if (text.isEmpty()) continue
                 val parts = time.split(":")
                 val c = Calendar.getInstance()
-                c.add(Calendar.DAY_OF_YEAR, offset)
+                // 00:xx listede günün sonunda durur: o günün gecesi, yani ertesi takvim günü.
+                c.add(Calendar.DAY_OF_YEAR, offset + if (parts[0] == "00") 1 else 0)
                 c.set(Calendar.HOUR_OF_DAY, parts[0].toInt()); c.set(Calendar.MINUTE, parts[1].toInt())
                 c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0)
                 for (lead in leads) {

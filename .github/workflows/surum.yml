@@ -73,5 +73,10 @@ jobs:
         with:
           tagName: v${{ needs.surum.outputs.surum }}
           releaseName: Gün Defteri ${{ needs.surum.outputs.surum }}
+          releaseBody: |
+            Windows: .exe kurulum dosyası
+            Linux: .AppImage veya .deb
+
+            Bu sürümde otomatik güncelleme etkindir.
           args: >-
             --config '{"version":"${{ needs.surum.outputs.surum }}","bundle":{"createUpdaterArtifacts":true}}'

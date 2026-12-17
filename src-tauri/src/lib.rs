@@ -43,6 +43,15 @@ fn set_reminders(app: AppHandle, leads: String) -> Result<(), String> {
     fs::write(path, leads).map_err(|e| e.to_string())
 }
 
+/// Android widget'ların okuduğu yardımcı dosyalar (uygulamanın renkleri ve eşitleme ayarı); yedek.json'un yanına yazılır.
+#[tauri::command]
+fn write_aux(app: AppHandle, name: String, data: String) -> Result<(), String> {
+    if !matches!(name.as_str(), "tema.json" | "esitleme.json") {
+        return Err("geçersiz dosya adı".into());
+    }
+    fs::write(backup_path(&app)?.with_file_name(name), data).map_err(|e| e.to_string())
+}
+
 /// Widget'ta işaretlenen görevleri bir kez döndürür ve dosyayı siler.
 #[tauri::command]
 fn take_widget_actions(app: AppHandle) -> Result<Option<String>, String> {
@@ -76,7 +85,11 @@ fn with_tray(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> 
         // Gizliyken yeniden başlatılırsa ikinci kopya açılmaz, var olan pencere gelir.
         .plugin(tauri_plugin_single_instance::init(|app, _, _| show(app)))
         .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, None))
         .setup(|app| {
+            // shortcut: açılışta başlatma hep açık, menüde kapatma düğmesi yok; istenirse disable() bir düğmeye bağlanır.
+            use tauri_plugin_autostart::ManagerExt;
+            let _ = app.autolaunch().enable();
             let open = MenuItem::with_id(app, "open", "Aç", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Çıkış", true, None::<&str>)?;
             let mut tray = TrayIconBuilder::new()
@@ -148,7 +161,7 @@ pub fn run() {
     #[cfg(desktop)]
     let builder = with_tray(builder);
     builder
-        .invoke_handler(tauri::generate_handler![read_backup, write_backup, app_version, set_reminders, take_widget_actions, check_update, install_update])
+        .invoke_handler(tauri::generate_handler![read_backup, write_backup, app_version, set_reminders, write_aux, take_widget_actions, check_update, install_update])
         .run(tauri::generate_context!())
         .expect("Gün Defteri başlatılamadı");
 }

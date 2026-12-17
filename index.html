@@ -270,19 +270,22 @@
     theme = event.target.value;
     remember(themeKey, theme);
     applyTheme();
+    shareConfig();
   };
   byId('theme-color').oninput = event => {
     color = event.target.value;
     remember(colorKey, color);
     applyTheme();
+    shareConfig();
   };
   byId('front-color').oninput = event => {
     front = event.target.value;
     remember(frontKey, front);
     applyTheme();
+    shareConfig();
   };
-  byId('ink-color').oninput = event => { ink = event.target.value; remember(inkKey, ink); applyTheme(); };
-  byId('line-color').oninput = event => { line = event.target.value; remember(lineKey, line); applyTheme(); };
+  byId('ink-color').oninput = event => { ink = event.target.value; remember(inkKey, ink); applyTheme(); shareConfig(); };
+  byId('line-color').oninput = event => { line = event.target.value; remember(lineKey, line); applyTheme(); shareConfig(); };
   const storageKey = 'gun-defteri-v1';
   const dateInput = byId('date');
   const minDate = '0001-01-01';
@@ -480,6 +483,31 @@
       status('Disk yedeği okunamadı; dosyanın üzerine yazılmadı.');
       return false;
     }
+  }
+
+  // Android widget'ları uygulamanın renklerini ve eşitleme ayarını bu dosyalardan okur.
+  // Renkler, ekranda görünen gerçek değerlerdir (tema, seçilen renkler ve karışımlar dahil).
+  function shareConfig() {
+    if (!invoke) return;
+    const send = (name, value) => invoke('write_aux', {name, data: JSON.stringify(value)}).catch(() => {});
+    send('esitleme.json', readJson(syncKey) ?? {});
+    try {
+      const paint = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+      const probe = document.body.appendChild(document.createElement('span'));
+      probe.hidden = true;
+      // Tarayıcının hesapladığı rengi (color-mix dahil) tek pikselde okuyup #rrggbb yapar.
+      const pixel = css => {
+        probe.style.color = css;
+        paint.clearRect(0, 0, 1, 1);
+        paint.fillStyle = '#000';
+        paint.fillStyle = getComputedStyle(probe).color;
+        paint.fillRect(0, 0, 1, 1);
+        return '#' + [...paint.getImageData(0, 0, 1, 1).data.slice(0, 3)].map(n => n.toString(16).padStart(2, '0')).join('');
+      };
+      const card = getComputedStyle(document.querySelector('section.card'));
+      send('tema.json', {bg: pixel(card.backgroundColor), ink: pixel(card.color), accent: pixel('var(--accent)'), muted: pixel('var(--muted)')});
+      probe.remove();
+    } catch { /* Renk okunamazsa widget varsayılan renkte kalır; uygulama etkilenmez. */ }
   }
 
   function save() {
@@ -1153,12 +1181,14 @@
       return;
     }
     syncState('bağlanıyor', 'Bağlanıyor…');
+    shareConfig();
     sync();
   };
   byId('sync-off').onclick = () => {
     localStorage.removeItem(syncKey);
     localStorage.removeItem(baseKey);
     clearTimeout(syncTimer);
+    shareConfig();
     syncState('kapalı', 'Eşitleme kapatıldı. Notların bu cihazda duruyor.');
   };
   window.addEventListener('online', () => sync());
@@ -1326,6 +1356,7 @@
     }).catch(() => {});
     checkUpdate();
     setInterval(checkUpdate, 3600000);
+    shareConfig();
     restored = restore();
     applyWidgetActions();
     backup();

@@ -42,6 +42,12 @@ class BootReceiver : BroadcastReceiver() {
 private fun listViews(context: Context, id: Int, title: String, kind: String): RemoteViews {
     val views = RemoteViews(context.packageName, R.layout.widget_list)
     views.setTextViewText(R.id.widget_title, title)
+    // Renkler uygulamada seçilen temadan gelir; arka plan hafif saydam kalır.
+    val colors = GunAndroid.colors(context)
+    views.setInt(R.id.widget_bg, "setColorFilter", colors.bg)
+    views.setInt(R.id.widget_bg, "setImageAlpha", 238)
+    views.setTextColor(R.id.widget_title, colors.accent)
+    views.setTextColor(R.id.widget_empty, colors.muted)
     views.setOnClickPendingIntent(R.id.widget_title, GunAndroid.openApp(context, 3))
     val service = Intent(context, WidgetService::class.java)
         .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id).putExtra("kind", kind)
@@ -71,10 +77,16 @@ class TasksWidget : AppWidgetProvider() {
         if (intent.action == ACTION_TOGGLE) {
             val date = intent.getStringExtra("date") ?: return
             val id = intent.getStringExtra("id") ?: return
-            GunAndroid.toggle(context, date, id, intent.getBooleanExtra("done", true))
+            val done = intent.getBooleanExtra("done", true)
+            GunAndroid.toggle(context, date, id, done)
             val manager = AppWidgetManager.getInstance(context)
             manager.notifyAppWidgetViewDataChanged(
                 manager.getAppWidgetIds(android.content.ComponentName(context, TasksWidget::class.java)), R.id.widget_list)
+            // Ağ ana iş parçacığında kullanılamaz; goAsync ile alıcı, gönderim bitene kadar canlı tutulur.
+            val pending = goAsync()
+            Thread {
+                try { GunAndroid.pushToggle(context, date, id, done) } finally { pending.finish() }
+            }.start()
             return
         }
         super.onReceive(context, intent)
@@ -102,10 +114,12 @@ class WidgetService : RemoteViewsService() {
     private class Factory(val context: Context, val kind: String) : RemoteViewsFactory {
         private var tasks: List<GunAndroid.Task> = emptyList()
         private var plans: List<Pair<String, String>> = emptyList()
+        private var colors = GunAndroid.colors(context)
 
         override fun onCreate() {}
         override fun onDestroy() {}
         override fun onDataSetChanged() {
+            colors = GunAndroid.colors(context)
             if (kind == "tasks") tasks = GunAndroid.tasks(context) else plans = GunAndroid.plans(context)
         }
         override fun getCount() = if (kind == "tasks") tasks.size else plans.size
@@ -116,13 +130,16 @@ class WidgetService : RemoteViewsService() {
                 row.setTextViewText(R.id.item_mark, if (task.done) "☑" else "☐")
                 row.setTextViewText(R.id.item_text, task.text)
                 // Yapılanlar soluk görünür (setTextColor widget'larda her sürümde desteklenir).
-                row.setTextColor(R.id.item_text, if (task.done) 0x99C3B9D0.toInt() else 0xFFF4EEFB.toInt())
+                row.setTextColor(R.id.item_mark, colors.accent)
+                row.setTextColor(R.id.item_text, if (task.done) (colors.muted and 0xFFFFFF) or 0x99000000.toInt() else colors.ink)
                 row.setOnClickFillInIntent(R.id.item_row, Intent()
                     .putExtra("date", task.date).putExtra("id", task.id).putExtra("done", !task.done))
             } else {
                 val (time, text) = plans.getOrNull(position) ?: return row
                 row.setTextViewText(R.id.item_mark, time)
                 row.setTextViewText(R.id.item_text, text)
+                row.setTextColor(R.id.item_mark, colors.accent)
+                row.setTextColor(R.id.item_text, colors.ink)
                 row.setOnClickFillInIntent(R.id.item_row, Intent())
             }
             return row
