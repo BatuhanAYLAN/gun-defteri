@@ -78,15 +78,17 @@ class TasksWidget : AppWidgetProvider() {
             val date = intent.getStringExtra("date") ?: return
             val id = intent.getStringExtra("id") ?: return
             val done = intent.getBooleanExtra("done", true)
-            GunAndroid.toggle(context, date, id, done)
+            val stamp = GunAndroid.toggle(context, date, id, done)
             val manager = AppWidgetManager.getInstance(context)
             manager.notifyAppWidgetViewDataChanged(
                 manager.getAppWidgetIds(android.content.ComponentName(context, TasksWidget::class.java)), R.id.widget_list)
             // Ağ ana iş parçacığında kullanılamaz; goAsync ile alıcı, gönderim bitene kadar canlı tutulur.
             val pending = goAsync()
-            Thread {
-                try { GunAndroid.pushToggle(context, date, id, done) } finally { pending.finish() }
-            }.start()
+            GunAndroid.sender.execute {
+                try {
+                    if (GunAndroid.pushToggle(context, date, id, done)) GunAndroid.markPushed(context, stamp)
+                } finally { pending.finish() }
+            }
             return
         }
         super.onReceive(context, intent)

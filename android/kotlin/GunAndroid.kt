@@ -93,10 +93,33 @@ object GunAndroid {
         return result.sortedBy { it.done }
     }
 
-    fun toggle(context: Context, date: String, id: String, done: Boolean) {
-        val actions = pending(context)
-        actions.put(JSONObject().put("date", date).put("id", id).put("done", done).put("on", todayKey()))
+    /** Gönderimler tek sırada çalışır: eski bir dokunuş yenisinin üzerine yazamaz. */
+    val sender: java.util.concurrent.ExecutorService = java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    private fun writeActions(context: Context, actions: JSONArray) {
         try { File(dir(context), "widget-islemler.json").writeText(actions.toString()) } catch (e: Exception) { }
+    }
+
+    /** İşareti dosyaya ekler; dönen numarayla sonradan "gönderildi" diye işaretlenir. */
+    @Synchronized
+    fun toggle(context: Context, date: String, id: String, done: Boolean): Long {
+        val stamp = System.nanoTime()
+        val actions = pending(context)
+        actions.put(JSONObject().put("date", date).put("id", id).put("done", done).put("on", todayKey()).put("n", stamp))
+        writeActions(context, actions)
+        return stamp
+    }
+
+    /** Uygulama dosyayı bu arada aldıysa yapılacak bir şey yoktur. */
+    @Synchronized
+    fun markPushed(context: Context, stamp: Long) {
+        val actions = pending(context)
+        for (i in 0 until actions.length()) {
+            val action = actions.optJSONObject(i) ?: continue
+            if (action.optLong("n") != stamp) continue
+            action.put("pushed", true)
+            writeActions(context, actions)
+        }
     }
 
     /** Uygulamada seçili renkler (uygulama tema.json'a yazar); dosya yoksa varsayılan koyu tema. */

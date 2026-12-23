@@ -6,14 +6,14 @@ import vm from 'node:vm';
 
 const code = readFileSync(new URL('../index.html', import.meta.url), 'utf8').split('<script>')[1].split('</script>')[0];
 
-async function start({seed = ['A', 'B', 'C'], invoke} = {}) {
+async function start({seed = ['A', 'B', 'C'], invoke, userAgent = ''} = {}) {
   const element = () => ({children: [], dataset: {}, classList: {toggle() {}}, listeners: {}, value: '',
     setAttribute() {}, append(...c) { this.children.push(...c); }, replaceChildren(...c) { this.children = c; },
     addEventListener(name, fn) { this.listeners[name] = fn; }, focus() {}, setSelectionRange() {}});
   const ids = {}, store = {};
   let server = {rev: 0, data: null};
   const net = {online: true, data: () => server.data};
-  const context = vm.createContext({Intl, AbortSignal, navigator: {userAgent: ''},
+  const context = vm.createContext({Intl, AbortSignal, navigator: {userAgent},
     setTimeout: () => 0, clearTimeout() {}, setInterval() {}, addEventListener() {},
     document: {getElementById: id => ids[id] ??= element(), createElement: element, querySelector: element,
       querySelectorAll: () => [], documentElement: element(), addEventListener() {}},
@@ -21,6 +21,12 @@ async function start({seed = ['A', 'B', 'C'], invoke} = {}) {
     __TAURI_INTERNALS__: invoke && {invoke},
     fetch: async (url, options) => {
       if (!net.online) throw Error('offline');
+      // net.race: okuma ile yazma arasında başka bir cihaz yazar; bu yazma 409 alır.
+      if (options.method === 'PUT' && net.race) {
+        server = {rev: server.rev + 1, data: net.race(structuredClone(server.data))};
+        net.race = null;
+        return {ok: false, status: 409, json: async () => structuredClone(server)};
+      }
       if (options.method === 'PUT') server = {rev: server.rev + 1, data: JSON.parse(options.body).data};
       return {ok: true, status: 200, json: async () => structuredClone(server)};
     }});
@@ -96,4 +102,44 @@ test('çeyrek saatli planlar geçerli sayılır, diğer dakikalar sayılmaz', as
   const day = time => ({'2026-01-01': {note: '', tasks: [], hours: {[time]: 'x'}}});
   context.validate(day('09:45'));
   assert.throws(() => context.validate(day('09:10')));
+});
+
+test('00:30 planı o günün gecesinde hatırlatılır, sabahında değil', async () => {
+  const {context} = await start();
+  vm.runInContext("days['2026-12-11'] = {note: '', tasks: [], hours: {'00:30': 'uyu', '09:00': 'ders'}}", context);
+  const at = text => new Date(text).getTime();
+  const times = (from, to) => context.reminders(at(from), at(to)).map(item => item.title).sort().join();
+  assert.equal(times('2026-12-11T23:00', '2026-12-12T00:20'), '00:30 · 15 dk sonra,00:30 · 30 dk sonra');
+  assert.equal(times('2026-12-10T23:50', '2026-12-11T00:20'), '');
+  assert.equal(times('2026-12-11T08:00', '2026-12-11T09:00'), '09:00 · 15 dk sonra,09:00 · 30 dk sonra');
+});
+
+test('iki cihaz aynı anda yazarsa (409) ikisinin görevi de kalır', async () => {
+  const {ids, context, stored, net} = await start();
+  net.race = data => {
+    Object.values(data.days)[0].tasks.push({id: 'diger', text: 'D', done: false});
+    return data;
+  };
+  ids.task.value = 'E';
+  ids['task-form'].onsubmit({preventDefault() {}});
+  await context.sync();
+  assert.equal(net.race, null);
+  assert.equal(stored(), 'A,B,C,D,E');
+  const server = Object.values(net.data().days).flatMap(day => day.tasks.map(task => task.text)).sort().join();
+  assert.equal(server, 'A,B,C,D,E');
+});
+
+test('gönderilmiş widget tiki, sonradan bilgisayarda geri alınanı ezmez', async () => {
+  let actions = null;
+  const {context, net, stored} = await start({seed: ['A'], userAgent: 'Android', invoke: async command => {
+    if (command === 'take_widget_actions') { const out = actions; actions = null; return out; }
+    return null;
+  }});
+  const [date, day] = Object.entries(net.data().days)[0];
+  // Widget tiki sunucuya yazdı, ardından bilgisayar geri aldı: sunucuda görev yapılmamış.
+  actions = JSON.stringify([{date, id: day.tasks[0].id, done: true, on: date, pushed: true}]);
+  await context.applyWidgetActions();
+  await context.sync();
+  assert.equal(stored(), 'A');
+  assert.equal(Object.values(net.data().days)[0].tasks[0].done, false);
 });

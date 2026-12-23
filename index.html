@@ -1294,23 +1294,33 @@
     });
   }
 
+  function applyToggle(data, {date, id, done, on = date}) {
+    const task = data.days[date]?.tasks.find(item => item.id === id);
+    if (!task || task.done === Boolean(done)) return false;
+    data.history = data.history.filter(entry => entry.id !== id);
+    task.done = Boolean(done);
+    if (task.done) {
+      task.completedOn = on;
+      data.history.push({id, text: task.text, date: on});
+    } else delete task.completedOn;
+    return true;
+  }
+
   // Ana ekran widget'ında işaretlenen görevler uygulama açılınca buraya işlenir.
   async function applyWidgetActions() {
     if (!scheduleAhead || !await restored) return;
     let list = [];
     try { list = JSON.parse(await invoke('take_widget_actions') ?? '[]'); } catch { return; }
     let changed = false;
-    for (const {date, id, done, on = date} of Array.isArray(list) ? list : []) {
-      const task = days[date]?.tasks.find(item => item.id === id);
-      if (!task || task.done === Boolean(done)) continue;
-      history = history.filter(entry => entry.id !== id);
-      task.done = Boolean(done);
-      if (task.done) {
-        task.completedOn = on;
-        history.push({id, text: task.text, date: on});
-      } else delete task.completedOn;
-      changed = true;
+    const local = {days, history};
+    const base = readJson(baseKey);
+    for (const action of Array.isArray(list) ? list : []) {
+      // Sunucuya ulaşmış tik ortak geçmişe de işlenir; yoksa sonraki bir geri alma ezilir.
+      if (action.pushed && base) applyToggle(base.data, action);
+      changed = applyToggle(local, action) || changed;
     }
+    history = local.history;
+    if (base) remember(baseKey, JSON.stringify(base));
     if (changed) {
       save();
       refresh();
