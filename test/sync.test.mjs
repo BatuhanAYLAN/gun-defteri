@@ -42,8 +42,8 @@ async function start({seed = ['A', 'B', 'C'], invoke, userAgent = ''} = {}) {
   const stored = () => Object.values(JSON.parse(store['gun-defteri-v1']).days)
     .flatMap(day => day.tasks.map(task => task.text + (task.done ? '+' : ''))).join();
   const row = index => {
-    const [label, remove] = ids.tasks.children[index].children;
-    return {check: label.children[0], remove};
+    const [label, edit, remove] = ids.tasks.children[index].children;
+    return {check: label.children[0], edit, remove};
   };
   return {context, stored, row, net, ids};
 }
@@ -142,4 +142,16 @@ test('gönderilmiş widget tiki, sonradan bilgisayarda geri alınanı ezmez', as
   await context.sync();
   assert.equal(stored(), 'A');
   assert.equal(Object.values(net.data().days)[0].tasks[0].done, false);
+});
+
+test('kalemle düzenlenen görevin yeni metni kaydedilir ve sunucuya gider', async () => {
+  const {context, stored, row, ids, net} = await start();
+  ids['edit-dialog'] = {showModal() {}, close() {}};
+  row(0).edit.listeners.click();
+  assert.equal(ids['edit-text'].value, 'A');
+  ids['edit-text'].value = 'Z';
+  ids['edit-form'].onsubmit({preventDefault() {}});
+  await context.sync();
+  assert.equal(stored(), 'Z,B,C');
+  assert.match(JSON.stringify(net.data()), /"Z"/);
 });

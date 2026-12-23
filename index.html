@@ -118,9 +118,9 @@
   .done-later{display:block;color:var(--muted);font-size:.8rem}
   header{padding-top:env(safe-area-inset-top)}
   body{padding-bottom:env(safe-area-inset-bottom)}
-  #sync-form{display:grid;gap:10px}
-  #sync-form input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:11px;background:#fbfaff}
-  [data-theme="dark"] #sync-form input{background:#0d0a13}
+  #sync-form,#edit-form{display:grid;gap:10px}
+  #sync-form input,#edit-form input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:11px;background:#fbfaff}
+  [data-theme="dark"] :is(#sync-form,#edit-form) input{background:#0d0a13}
   .sync-actions{display:flex;gap:8px;flex-wrap:wrap}
   [data-theme="dark"] .remove{background:transparent}
   .theme-row{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:0 14px}
@@ -191,6 +191,12 @@
   <div class="card-head"><h2 id="history-title">Yapılanlar geçmişi</h2><button id="history-close" type="button">Kapat</button></div>
   <p id="history-empty" class="empty">Henüz tamamlanmış görev yok.</p>
   <ul id="history-list"></ul>
+</dialog>
+<dialog id="edit-dialog" aria-label="Görevi düzenle">
+  <form id="edit-form">
+    <input id="edit-text" type="text" aria-label="Görev metni" maxlength="400" required>
+    <div class="sync-actions"><button class="primary">Kaydet</button><button id="edit-cancel" type="button">Vazgeç</button></div>
+  </form>
 </dialog>
 <dialog id="sync-dialog" aria-labelledby="sync-title">
   <div class="card-head"><h2 id="sync-title">Eşitleme</h2><button id="sync-close" type="button">Kapat</button></div>
@@ -589,6 +595,21 @@
     showUndo();
   };
 
+  // Düzenlenen görev; pencere açıkken eşitleme listeyi yeniden çizse de kimlikle bulunur.
+  let editing;
+  byId('edit-cancel').onclick = () => byId('edit-dialog').close();
+  byId('edit-form').onsubmit = event => {
+    event.preventDefault();
+    const text = byId('edit-text').value.trim();
+    const task = days[editing.key]?.tasks.find(entry => entry.id === editing.id);
+    byId('edit-dialog').close();
+    if (!task || !text || text === task.text) return;
+    task.text = text;
+    history = history.map(entry => entry.id === task.id ? {...entry, text} : entry);
+    save();
+    renderTasks();
+  };
+
   function renderTasks() {
     const tasks = [];
     for (const key of Object.keys(days).sort()) {
@@ -652,8 +673,20 @@
         renderTasks();
         taskInput.focus();
       });
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'remove';
+      edit.textContent = '✎';
+      edit.setAttribute('aria-label', 'Görevi düzenle: ' + task.text);
+      edit.addEventListener('click', () => {
+        const task = find();
+        if (!task) return renderTasks();
+        editing = {key, id: task.id};
+        byId('edit-text').value = task.text;
+        byId('edit-dialog').showModal();
+      });
       label.append(check, name);
-      row.append(label, remove);
+      row.append(label, edit, remove);
       return row;
     }));
   }
