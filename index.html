@@ -1153,7 +1153,10 @@
     clearTimeout(typingTimer);
     if (persist()) {
       freshStore = false;
-      localStorage.setItem(baseKey, JSON.stringify({url: config.url, rev, data: merged}));
+      const common = JSON.stringify({url: config.url, rev, data: merged});
+      localStorage.setItem(baseKey, common);
+      // Android tarafı, uygulama kapalıyken indirdiği planları bununla birleştirir.
+      if (scheduleAhead) invoke('write_aux', {name: 'ortak.json', data: common}).catch(() => {});
     }
     // Değişiklik yoksa ekran yeniden çizilmez; odak yerinde kalır.
     if (!same(shown, snapshot())) refresh();

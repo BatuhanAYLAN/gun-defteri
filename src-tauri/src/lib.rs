@@ -43,10 +43,10 @@ fn set_reminders(app: AppHandle, leads: String) -> Result<(), String> {
     fs::write(path, leads).map_err(|e| e.to_string())
 }
 
-/// Android widget'ların okuduğu yardımcı dosyalar (uygulamanın renkleri ve eşitleme ayarı); yedek.json'un yanına yazılır.
+/// Android widget'ların okuduğu yardımcı dosyalar (uygulamanın renkleri, eşitleme ayarı ve son ortak hal); yedek.json'un yanına yazılır.
 #[tauri::command]
 fn write_aux(app: AppHandle, name: String, data: String) -> Result<(), String> {
-    if !matches!(name.as_str(), "tema.json" | "esitleme.json") {
+    if !matches!(name.as_str(), "tema.json" | "esitleme.json" | "ortak.json") {
         return Err("geçersiz dosya adı".into());
     }
     fs::write(backup_path(&app)?.with_file_name(name), data).map_err(|e| e.to_string())

@@ -4,6 +4,8 @@ import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.job.JobInfo
+import android.app.job.JobScheduler
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
@@ -187,6 +189,67 @@ object GunAndroid {
         return false
     }
 
+    private fun readObject(context: Context, name: String): JSONObject =
+        try { JSONObject(readJson(File(dir(context), name)) ?: "{}") } catch (e: Exception) { JSONObject() }
+
+    /**
+     * Sunucudaki son hali sunucu.json'a indirir ve alarmları yeniden kurar. yedek.json'a dokunmaz:
+     * asıl eşitlemeyi uygulama açılınca kendisi yapar. Ağ kullanır, ana iş parçacığında çağrılmaz.
+     */
+    fun pull(context: Context) {
+        val config = readObject(context, "esitleme.json")
+        val url = config.optString("url")
+        val key = config.optString("key")
+        if (url.isEmpty() || key.isEmpty()) return
+        val remote = request(url, key, null) ?: return
+        try {
+            val temp = File(dir(context), "sunucu.tmp")
+            temp.writeText(remote.put("url", url).toString())
+            if (!temp.renameTo(File(dir(context), "sunucu.json"))) return
+        } catch (e: Exception) { return }
+        scheduleReminders(context)
+    }
+
+    /**
+     * Günün saatlik planları (saat -> metin). Arka planda indirilen sunucu hali daha yeniyse
+     * uygulamadaki mergeLines ile aynı kuralla, satır satır üç yönlü birleştirilir.
+     */
+    private fun hoursByDate(context: Context): (String) -> Map<String, String> {
+        val mine = days(context)
+        val url = readObject(context, "esitleme.json").optString("url")
+        val base = readObject(context, "ortak.json").takeIf { it.optString("url") == url }
+        val remote = readObject(context, "sunucu.json").takeIf {
+            url.isNotEmpty() && it.optString("url") == url && it.optLong("rev") > (base?.optLong("rev") ?: -1L)
+        }?.optJSONObject("data")?.optJSONObject("days")
+        val common = base?.optJSONObject("data")?.optJSONObject("days")
+        fun hours(days: JSONObject?, date: String) = days?.optJSONObject(date)?.optJSONObject("hours") ?: JSONObject()
+        fun lines(hours: JSONObject, time: String) = hours.optString(time).split("\n").filter { it.isNotBlank() }
+        return { date ->
+            val m = hours(mine, date)
+            val t = if (remote == null) m else hours(remote, date)
+            val b = hours(common, date)
+            (t.keys().asSequence() + m.keys().asSequence()).toSet().associateWith { time ->
+                val (bl, ml, tl) = listOf(b, m, t).map { lines(it, time) }
+                (tl.filter { it in ml || it !in bl } + ml.filter { it !in tl && it !in bl }).joinToString("\n").trim()
+            }
+        }
+    }
+
+    /**
+     * shortcut: Android en sık 15 dakikada bir çalıştırır, uyku modunda daha seyrek;
+     * anında ulaşması istenirse sunucudan push (FCM) gerekir.
+     */
+    private fun schedulePull(context: Context) {
+        val jobs = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
+        // Kuruluysa dokunulmaz; yeniden kurmak süreyi baştan başlatır.
+        if (jobs.allPendingJobs.any { it.id == 7301 }) return
+        jobs.schedule(JobInfo.Builder(7301, ComponentName(context, SyncJob::class.java))
+            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+            .setPeriodic(15 * 60_000L)
+            .setPersisted(true)
+            .build())
+    }
+
     /** Günün planları: önce genel not, sonra saat sırasıyla saatlik planlar. */
     fun plans(context: Context): List<Pair<String, String>> {
         val day = days(context).optJSONObject(todayKey()) ?: return emptyList()
@@ -221,6 +284,7 @@ object GunAndroid {
             manager.notifyAppWidgetViewDataChanged(ids, R.id.widget_list)
         }
         scheduleReminders(context)
+        schedulePull(context)
     }
 
     fun channel(context: Context) {
@@ -236,24 +300,18 @@ object GunAndroid {
      * Önümüzdeki 2 günün hatırlatmaları kurulur. Samsung dahil uyku modunda da
      * çalışsın diye izin varsa tam zamanlı (exact) alarm kullanılır.
      */
+    @Synchronized
     fun scheduleReminders(context: Context) {
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        for (code in prefs.getStringSet("codes", emptySet())!!) {
-            val old = PendingIntent.getBroadcast(context, code.toInt(), Intent(context, ReminderReceiver::class.java),
-                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
-            if (old != null) { alarms.cancel(old); old.cancel() }
-        }
         val codes = HashSet<String>()
         val now = System.currentTimeMillis()
         val leads = leads(context)
-        val all = days(context)
+        val hoursOf = hoursByDate(context)
         // -1: dünün 00:xx planı bu gece çalar (gece yarısı yenilemesinde kurulur).
         for (offset in -1..2) {
             val date = todayKey(offset)
-            val hours = all.optJSONObject(date)?.optJSONObject("hours") ?: continue
-            for (time in hours.keys()) {
-                val text = hours.optString(time).trim()
+            for ((time, text) in hoursOf(date)) {
                 if (text.isEmpty()) continue
                 val parts = time.split(":")
                 val c = Calendar.getInstance()
@@ -263,8 +321,10 @@ object GunAndroid {
                 c.set(Calendar.SECOND, 0); c.set(Calendar.MILLISECOND, 0)
                 for (lead in leads) {
                     val at = c.timeInMillis - lead * 60_000L
-                    if (at <= now) continue
                     val code = (date + time + lead).hashCode() and 0x7fffffff
+                    // Zamanı geçen yeniden kurulmaz ama iptal de edilmez: geciken alarm hâlâ çalabilir.
+                    codes.add(code.toString())
+                    if (at <= now) continue
                     val intent = Intent(context, ReminderReceiver::class.java)
                         .putExtra("title", "$time · $lead dk sonra").putExtra("body", text).putExtra("id", code)
                     val pi = PendingIntent.getBroadcast(context, code, intent,
@@ -272,9 +332,14 @@ object GunAndroid {
                     val exact = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()
                     if (exact) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
                     else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
-                    codes.add(code.toString())
                 }
             }
+        }
+        // Silinen planların alarmları kaldırılır.
+        for (code in prefs.getStringSet("codes", emptySet())!! - codes) {
+            val old = PendingIntent.getBroadcast(context, code.toInt(), Intent(context, ReminderReceiver::class.java),
+                PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)
+            if (old != null) { alarms.cancel(old); old.cancel() }
         }
         prefs.edit().putStringSet("codes", codes).apply()
         // Gün değişince yeni günün alarmları kurulsun diye gece yarısından sonra bir yenileme.

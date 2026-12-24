@@ -47,4 +47,5 @@ Sonra uygulamada *Eşitleme* düğmesine sunucu adresini ve şifreyi gir.
 
 - Notlar sunucuda şifrelenmeden saklanır.
 - Eşitlenen veri sınırı yaklaşık 1,9 MB.
+- Bilgisayardan eklenen planın hatırlatması telefona arka planda ulaşır; Android bunu en sık 15 dakikada bir yapar, uyku modunda daha geç.
 - Android APK hata ayıklama sürümüdür. Yeni sürüm için eskisini kaldırman gerekebilir; kaldırmadan önce eşitlemenin açık olduğundan emin ol.

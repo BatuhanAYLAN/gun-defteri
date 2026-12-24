@@ -2,6 +2,8 @@ package __PKG__
 
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.job.JobParameters
+import android.app.job.JobService
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.BroadcastReceiver
@@ -37,6 +39,17 @@ class ReminderReceiver : BroadcastReceiver() {
 /** Telefon yeniden başlayınca, saat/tarih değişince ve gece yarısı alarmlar yeniden kurulur. */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) = GunAndroid.refresh(context)
+}
+
+/** Uygulama kapalıyken sunucudaki planları indirip alarmları günceller. */
+class SyncJob : JobService() {
+    override fun onStartJob(params: JobParameters): Boolean {
+        GunAndroid.sender.execute {
+            try { GunAndroid.pull(applicationContext) } finally { jobFinished(params, false) }
+        }
+        return true
+    }
+    override fun onStopJob(params: JobParameters) = false
 }
 
 private fun listViews(context: Context, id: Int, title: String, kind: String): RemoteViews {

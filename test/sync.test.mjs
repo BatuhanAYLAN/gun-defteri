@@ -155,3 +155,13 @@ test('kalemle düzenlenen görevin yeni metni kaydedilir ve sunucuya gider', asy
   assert.equal(stored(), 'Z,B,C');
   assert.match(JSON.stringify(net.data()), /"Z"/);
 });
+
+test('Android: her eşitlemede ortak hal, arka plan hatırlatmaları için diske yazılır', async () => {
+  const files = {};
+  const invoke = async (command, args) => { if (command === 'write_aux') files[args.name] = args.data; return null; };
+  const {net} = await start({seed: ['A'], userAgent: 'Android', invoke});
+  const common = JSON.parse(files['ortak.json']);
+  assert.equal(common.url, 'https://x');
+  assert.equal(common.rev, 1);
+  assert.deepEqual(common.data, net.data());
+});
