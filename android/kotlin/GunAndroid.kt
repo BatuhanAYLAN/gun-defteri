@@ -351,7 +351,7 @@ object GunAndroid {
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, midnight.timeInMillis, refreshPi)
     }
 
-    /** Tam zamanlı alarm izni yoksa (Android 12+, Samsung'da sık) bir kez ayar ekranı açılır. */
+    /** Tam zamanlı alarm izni yoksa (Android 12; 13+ izni kurulumda verir) bir kez ayar ekranı açılır. */
     fun askExactAlarm(context: Context) {
         if (Build.VERSION.SDK_INT < 31) return
         val alarms = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
