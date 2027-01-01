@@ -112,7 +112,7 @@ jobs:
       - run: npx tauri icon assets/icon.svg
       - run: npx tauri android init --ci
       - name: Uygulama simgesi
-        run: npx tauri icon assets/icon.svg
+        run: npx tauri icon assets/icon-android.svg # boşluklu: Android kenarları kırpar
       - name: Widget ve hatırlatmalar
         run: node scripts/android-ekle.mjs
       - run: npx tauri android build --debug --apk --target aarch64 ${SURUM:+--config "{\"version\":\"$SURUM\"}"}
