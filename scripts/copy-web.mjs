@@ -8,4 +8,4 @@ const path = name => fileURLToPath(new URL(name, root));
 const version = process.env.SURUM || JSON.parse(readFileSync(path('src-tauri/tauri.conf.json'), 'utf8')).version;
 mkdirSync(path('dist/assets/'), { recursive: true });
 writeFileSync(path('dist/index.html'), readFileSync(path('index.html'), 'utf8').replace(/(<button id="version"[^>]*>Sürüm )[^<]*/, (_, start) => start + version));
-copyFileSync(path('assets/egg.jpg'), path('dist/assets/egg.jpg'));
+for (const file of ['egg.jpg', 'icon.svg']) copyFileSync(path('assets/' + file), path('dist/assets/' + file));
